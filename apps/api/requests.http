@@ -90,3 +90,40 @@ Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 { "token": "paste-invite-token-here" }
+
+### ---------------------------------------------------------------- projects and tasks
+@projectId = paste-project-id-here
+@taskId = paste-task-id-here
+
+### Projects
+GET {{ws}}/{{workspaceId}}/projects
+Authorization: Bearer {{accessToken}}
+
+### Create project
+POST {{ws}}/{{workspaceId}}/projects
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "name": "Qup Website" }
+
+### Tasks in a project
+GET {{ws}}/{{workspaceId}}/projects/{{projectId}}/tasks
+Authorization: Bearer {{accessToken}}
+
+### Create task
+POST {{ws}}/{{workspaceId}}/projects/{{projectId}}/tasks
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "title": "Design the landing page", "priority": "high", "labels": ["design"], "dueDate": "2026-12-24" }
+
+### Move task (drag and drop)
+POST {{ws}}/{{workspaceId}}/tasks/{{taskId}}/move
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "status": "in_progress", "afterId": null, "beforeId": null }
+
+### My tasks
+GET {{ws}}/{{workspaceId}}/my-tasks
+Authorization: Bearer {{accessToken}}

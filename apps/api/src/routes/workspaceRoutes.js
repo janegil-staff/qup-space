@@ -9,11 +9,14 @@ import {
 import { Router } from 'express';
 import * as invites from '../controllers/inviteController.js';
 import * as members from '../controllers/memberController.js';
+import * as tasks from '../controllers/taskController.js';
 import * as workspaces from '../controllers/workspaceController.js';
 import { inviteLimiter } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import { requireWorkspace } from '../middleware/workspaceAccess.js';
+import projectRoutes from './projectRoutes.js';
+import taskRoutes from './taskRoutes.js';
 
 const router = Router();
 
@@ -54,5 +57,9 @@ router.post(
   invites.create,
 );
 router.delete('/:workspaceId/invites/:inviteId', requireWorkspace('admin'), invites.revoke);
+
+router.get('/:workspaceId/my-tasks', requireWorkspace('guest'), tasks.mine);
+router.use('/:workspaceId/projects', projectRoutes);
+router.use('/:workspaceId/tasks', taskRoutes);
 
 export default router;

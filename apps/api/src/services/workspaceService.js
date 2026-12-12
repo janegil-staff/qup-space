@@ -1,6 +1,8 @@
 // apps/api/src/services/workspaceService.js
 import { Invite } from '../models/Invite.js';
 import { Membership } from '../models/Membership.js';
+import { Project } from '../models/Project.js';
+import { Task } from '../models/Task.js';
 import { Workspace } from '../models/Workspace.js';
 import { randomToken } from '../utils/crypto.js';
 
@@ -63,6 +65,8 @@ export async function deleteWorkspace(workspace) {
   await Promise.all([
     Membership.deleteMany({ workspace: workspace._id }),
     Invite.deleteMany({ workspace: workspace._id }),
+    Project.deleteMany({ workspace: workspace._id }),
+    Task.deleteMany({ workspace: workspace._id }),
   ]);
   await workspace.deleteOne();
 }

@@ -4,6 +4,8 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
+import { ORDER_STEP, orderBetween } from '../src/services/ordering.js';
+import { suggestKey } from '../src/services/projectService.js';
 import { signAccessToken, verifyAccessToken } from '../src/services/tokenService.js';
 import { personalWorkspaceName, slugify } from '../src/services/workspaceService.js';
 import { randomToken, sha256 } from '../src/utils/crypto.js';
@@ -104,5 +106,45 @@ describe('workspace routes without database', () => {
   it('require login to accept invites', async () => {
     const res = await request(app).post('/api/v1/invites/accept').send({ token: 'x' });
     expect(res.status).toBe(401);
+  });
+});
+
+describe('task ordering', () => {
+  it('places tasks between, before, after and alone', () => {
+    expect(orderBetween(null, null)).toBe(ORDER_STEP);
+    expect(orderBetween(1024, null)).toBe(1024 + ORDER_STEP);
+    expect(orderBetween(null, 1024)).toBe(1024 - ORDER_STEP);
+    expect(orderBetween(1024, 2048)).toBe(1536);
+  });
+
+  it('asks for a rebalance when the gap is too small', () => {
+    expect(orderBetween(1, 1 + 1e-9)).toBeNull();
+  });
+
+  it('survives many inserts in the same gap before needing a rebalance', () => {
+    let below = 2048;
+    let inserts = 0;
+    for (let o = orderBetween(1024, below); o !== null; o = orderBetween(1024, below)) {
+      below = o;
+      inserts++;
+    }
+    expect(inserts).toBeGreaterThan(25);
+  });
+});
+
+describe('project keys', () => {
+  it('suggests keys from names', () => {
+    expect(suggestKey('Marketing')).toBe('MAR');
+    expect(suggestKey('Qup Website')).toBe('QW');
+    expect(suggestKey('Økonomi')).toBe('OKO');
+    expect(suggestKey('2026 plan')).toBe('P2P');
+    expect(suggestKey('!')).toBe('PX');
+    expect(suggestKey('One Two Three Four Five')).toBe('OTTF');
+  });
+
+  it('always produces a valid key', () => {
+    for (const name of ['a', 'Å', '42', 'x y', '🚀', 'Hello-world 2']) {
+      expect(suggestKey(name)).toMatch(/^[A-Z][A-Z0-9]{1,5}$/);
+    }
   });
 });

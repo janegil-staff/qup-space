@@ -119,6 +119,38 @@ Invite links point to `WEB_URL/invite?token=…`:
 - An invite can only be accepted by a user logged in with the invited email, expires after 7 days,
   and a new invite to the same email replaces the old one.
 
+## Projects and tasks API
+
+All under `/api/v1/workspaces/:workspaceId` with `Authorization: Bearer <accessToken>`.
+
+| Method | Path                            | Min. role | Body / query                                                                        | Result                                                   |
+| ------ | ------------------------------- | --------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| GET    | `/projects`                     | guest     | `?archived=true`                                                                    | `{ projects }` with `taskCount: { total, done }`         |
+| POST   | `/projects`                     | member    | `name, key?, description?, color?`                                                  | `201 { project }` with default columns                   |
+| GET    | `/projects/:projectId`          | guest     | –                                                                                   | `{ project }` with `statusCounts`                        |
+| PATCH  | `/projects/:projectId`          | member    | `name?, description?, color?, archived?`                                            | `{ project }`                                            |
+| PUT    | `/projects/:projectId/statuses` | admin     | `statuses: [{ id?, name, category, color? }]`                                       | replaces the columns                                     |
+| DELETE | `/projects/:projectId`          | admin     | –                                                                                   | `204`, deletes its tasks                                 |
+| GET    | `/projects/:projectId/tasks`    | guest     | `?status= &assignee=me\|<id> &priority= &label= &q= &parentId=`                     | `{ tasks }` sorted by position                           |
+| POST   | `/projects/:projectId/tasks`    | member    | `title, description?, status?, priority?, assignees?, labels?, dueDate?, parentId?` | `201 { task }`                                           |
+| GET    | `/tasks/:taskId`                | guest     | –                                                                                   | `{ task }` with `subtasks` and `project` (incl. columns) |
+| PATCH  | `/tasks/:taskId`                | member    | any task field (`dueDate: null` clears it)                                          | `{ task }`                                               |
+| POST   | `/tasks/:taskId/move`           | member    | `status, afterId?, beforeId?`                                                       | `{ task }` in its new place                              |
+| DELETE | `/tasks/:taskId`                | member    | –                                                                                   | `204`, deletes its subtasks                              |
+| GET    | `/my-tasks`                     | guest     | –                                                                                   | open tasks assigned to you, soonest due first            |
+
+**Projects** get a short key (`Qup Website` → `QW`, unique per workspace) and tasks are numbered
+`QW-1`, `QW-2`, … Every project starts with the columns Backlog, To do, In progress, In review and Done.
+Each column has a category (`todo`, `in_progress`, `done`, `canceled`); moving a task into a `done`
+column sets `completedAt`, moving it out clears it. A column can't be removed while it has tasks.
+
+**Drag and drop:** `POST /tasks/:id/move` with the target column and the ids of the task above
+(`afterId`) and below (`beforeId`) the drop position. Tasks are ordered with fractional ranking,
+so a move updates one task; the column is renumbered automatically when there's no room left.
+
+**Subtasks:** create a task with `parentId` (one level deep). Task lists show top-level tasks
+with `subtaskCount: { total, done }`; use `?parentId=<id>` to list a task's subtasks.
+
 ## Deploying the API to DigitalOcean App Platform
 
 The API imports `packages/shared`, so it is deployed from the repo root:
@@ -138,7 +170,7 @@ a MongoDB Atlas `MONGODB_URI` and a long random `JWT_ACCESS_SECRET`.
 
 1. ✅ Monorepo + auth API
 2. ✅ Workspaces, members, invites, roles
-3. Projects + tasks API, Next.js web app with Kanban board
+3. ✅ Projects + tasks API · Next.js web app with Kanban board (next)
 4. Real-time updates with Socket.IO
 5. Expo mobile app
 6. Comments, activity, notifications, My Work dashboard
