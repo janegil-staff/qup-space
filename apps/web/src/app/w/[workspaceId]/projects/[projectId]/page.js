@@ -1,0 +1,141 @@
+// apps/web/src/app/w/[workspaceId]/projects/[projectId]/page.js
+'use client';
+
+import { hasRole } from '@qup-space/shared';
+import { Plus, Search, X } from 'lucide-react';
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useMemo, useState } from 'react';
+import { Board } from '@/components/board/Board';
+import { TaskDrawer } from '@/components/board/TaskDrawer';
+import { AvatarStack } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
+import { PageSpinner } from '@/components/ui/Spinner';
+import { useCreateTask, useMembers, useProject, useTasks, useWorkspace } from '@/lib/queries';
+
+function ProjectBoard() {
+  const { workspaceId, projectId } = useParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const taskId = useSearchParams().get('task');
+  const { data: workspace } = useWorkspace(workspaceId);
+  const { data: project, isLoading: loadingProject, error } = useProject(workspaceId, projectId);
+  const { data: tasks, isLoading: loadingTasks } = useTasks(workspaceId, projectId);
+  const { data: members = [] } = useMembers(workspaceId);
+  const createTask = useCreateTask(workspaceId, projectId);
+  const [query, setQuery] = useState('');
+
+  const openTask = useCallback(
+    (id) => router.push(`${pathname}?task=${id}`, { scroll: false }),
+    [router, pathname],
+  );
+  const closeTask = useCallback(() => router.push(pathname, { scroll: false }), [router, pathname]);
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q || !tasks) return tasks;
+    return tasks.filter(
+      (t) => t.title.toLowerCase().includes(q) || t.key.toLowerCase().includes(q),
+    );
+  }, [tasks, query]);
+
+  if (error) {
+    return <div className="p-8 text-sm text-red-600">{error.message}</div>;
+  }
+  if (loadingProject || loadingTasks || !workspace) return <PageSpinner />;
+
+  const canEdit = hasRole(workspace.role, 'member') && !project.archived;
+  const total = tasks.length;
+  const done = tasks.filter((t) => t.completedAt).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  const newTask = async () => {
+    const task = await createTask.mutateAsync({ title: 'Untitled task' });
+    openTask(task.id);
+  };
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="border-b border-slate-200/80 bg-white px-6 py-4 lg:px-8">
+        <div className="flex flex-wrap items-center gap-4">
+          <span
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold text-white"
+            style={{ background: project.color }}
+          >
+            {project.key.slice(0, 2)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-xl font-semibold tracking-tight text-slate-900">
+              {project.name}
+            </h1>
+            <div className="mt-1 flex items-center gap-3 text-[13px] text-slate-500">
+              <span className="font-mono">{project.key}</span>
+              <span>·</span>
+              <span>
+                {done}/{total} done
+              </span>
+              <span className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-slate-100 sm:block">
+                <span
+                  className="block h-full rounded-full"
+                  style={{ width: `${pct}%`, background: project.color }}
+                />
+              </span>
+              {project.archived && (
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
+                  Archived
+                </span>
+              )}
+            </div>
+          </div>
+
+          <AvatarStack users={members} max={4} size="md" />
+
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter tasks"
+              className="h-9 w-48 rounded-lg border-0 bg-slate-100 pl-8 pr-7 text-sm placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+            {query && (
+              <button
+                onClick={() => setQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                aria-label="Clear filter"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          {canEdit && (
+            <Button onClick={newTask} loading={createTask.isPending}>
+              <Plus className="h-4 w-4" /> New task
+            </Button>
+          )}
+        </div>
+      </header>
+
+      <div className="min-h-0 flex-1">
+        <Board
+          workspaceId={workspaceId}
+          project={project}
+          tasks={visible}
+          canEdit={canEdit}
+          filtered={Boolean(query.trim())}
+          onOpenTask={openTask}
+        />
+      </div>
+
+      <TaskDrawer workspaceId={workspaceId} taskId={taskId} canEdit={canEdit} onClose={closeTask} />
+    </div>
+  );
+}
+
+export default function ProjectPage() {
+  return (
+    <Suspense fallback={<PageSpinner />}>
+      <ProjectBoard />
+    </Suspense>
+  );
+}

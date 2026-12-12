@@ -12,6 +12,8 @@
   },
   "scripts": {
     "dev:api": "npm run dev -w @qup-space/api",
+    "dev:web": "npm run dev -w @qup-space/web",
+    "build:web": "npm run build -w @qup-space/web",
     "start:api": "npm start -w @qup-space/api",
     "test": "npm test --workspaces --if-present",
     "test:api": "npm test -w @qup-space/api",

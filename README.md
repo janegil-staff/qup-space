@@ -5,7 +5,7 @@ Work management for small teams — projects, tasks and real-time collaboration 
 | Part   | Folder            | Stack                                                 |
 | ------ | ----------------- | ----------------------------------------------------- |
 | API    | `apps/api`        | Node 22, Express 5, MongoDB (Mongoose), JWT           |
-| Web    | `apps/web`        | Next.js _(phase 3)_                                   |
+| Web    | `apps/web`        | Next.js 16, Tailwind CSS 4, TanStack Query, dnd-kit   |
 | Mobile | `apps/mobile`     | Expo _(phase 5)_                                      |
 | Shared | `packages/shared` | zod validation schemas and constants used by all apps |
 
@@ -15,7 +15,9 @@ Work management for small teams — projects, tasks and real-time collaboration 
 nvm use                      # Node 22 (see .nvmrc)
 npm install                  # installs every workspace
 cp apps/api/.env.example apps/api/.env
-npm run dev:api              # http://localhost:4000
+cp apps/web/.env.example apps/web/.env.local
+npm run dev:api              # API on http://localhost:4000
+npm run dev:web              # web app on http://localhost:3000 (second terminal)
 npm test                     # all tests (first run downloads a test MongoDB, ~100 MB)
 ```
 
@@ -151,6 +153,37 @@ so a move updates one task; the column is renumbered automatically when there's 
 **Subtasks:** create a task with `parentId` (one level deep). Task lists show top-level tasks
 with `subtaskCount: { total, done }`; use `?parentId=<id>` to list a task's subtasks.
 
+## Web app
+
+`apps/web` is a Next.js App Router app in plain JavaScript.
+
+| Route                                                                         | What                                                                |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | Auth pages                                                          |
+| `/invite?token=…`                                                             | Invite preview and accept (sign up or log in first if needed)       |
+| `/w/:workspaceId`                                                             | Home: stats, my tasks, projects                                     |
+| `/w/:workspaceId/projects/:projectId`                                         | Kanban board with drag and drop; `?task=<id>` opens the task drawer |
+| `/w/:workspaceId/members`                                                     | Members, roles and invites                                          |
+
+- **Session:** the access token is kept in memory and the refresh token in the API's httpOnly cookie.
+  On load the app calls `/auth/refresh`, and any `401` triggers one refresh and a retry.
+- **Data:** TanStack Query hooks in `src/lib/queries.js`. Drag and drop updates the board
+  immediately and sends `POST /tasks/:id/move`; on error the board reloads the real order.
+- **Validation:** forms use the same zod schemas as the API (`@qup-space/shared`).
+- **Design:** dark sidebar, light content, Geist font, indigo accent. Theme tokens are in `src/app/globals.css`.
+
+### Deploying the web app to Vercel
+
+| Setting        | Value                                                    |
+| -------------- | -------------------------------------------------------- |
+| Root directory | `apps/web`                                               |
+| Framework      | Next.js (auto-detected; installs from the repo root)     |
+| Environment    | `NEXT_PUBLIC_API_URL=https://api.your-domain.com/api/v1` |
+
+On the API, set `CORS_ORIGINS` to the web URL and `WEB_URL` to the same (used in email links).
+Host web and API on the same site (e.g. `qupspace.com` + `api.qupspace.com`) so the refresh
+cookie works with `COOKIE_SAMESITE=lax`.
+
 ## Deploying the API to DigitalOcean App Platform
 
 The API imports `packages/shared`, so it is deployed from the repo root:
@@ -170,7 +203,7 @@ a MongoDB Atlas `MONGODB_URI` and a long random `JWT_ACCESS_SECRET`.
 
 1. ✅ Monorepo + auth API
 2. ✅ Workspaces, members, invites, roles
-3. ✅ Projects + tasks API · Next.js web app with Kanban board (next)
+3. ✅ Projects + tasks API, Next.js web app with Kanban board
 4. Real-time updates with Socket.IO
 5. Expo mobile app
 6. Comments, activity, notifications, My Work dashboard
