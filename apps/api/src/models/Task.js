@@ -23,6 +23,8 @@ const taskSchema = new mongoose.Schema(
     parent: { type: ObjectId, ref: 'Task', default: null },
     createdBy: { type: ObjectId, ref: 'User', required: true },
     completedAt: { type: Date, default: null },
+    /** When the "due today" push was sent, so it goes out once per due date. */
+    dueReminderAt: { type: Date, default: null },
   },
   {
     timestamps: true,
@@ -31,6 +33,7 @@ const taskSchema = new mongoose.Schema(
       transform(_doc, ret) {
         ret.id = ret._id.toString();
         delete ret._id;
+        delete ret.dueReminderAt;
         return ret;
       },
     },

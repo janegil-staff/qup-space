@@ -3,12 +3,14 @@ import { Redirect, Stack, router } from 'expo-router';
 import { useCallback } from 'react';
 import { Loading } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
+import { usePush } from '../../src/lib/push';
 import { RealtimeProvider } from '../../src/lib/realtime';
 import { WorkspaceProvider, useCurrentWorkspace } from '../../src/lib/workspace';
 import { colors } from '../../src/theme';
 
 function Realtime({ children }) {
-  const { workspaceId } = useCurrentWorkspace();
+  const { workspaceId, setWorkspaceId } = useCurrentWorkspace();
+  usePush({ setWorkspaceId });
   const onRemoved = useCallback(() => router.replace('/today'), []);
   if (!workspaceId) return <Loading />;
   return (

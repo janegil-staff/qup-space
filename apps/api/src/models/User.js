@@ -20,6 +20,13 @@ const userSchema = new mongoose.Schema(
     passwordChangedAt: { type: Date, select: false },
 
     lastLoginAt: { type: Date, default: null },
+
+    /** Which push notifications the user wants (all on by default). */
+    notificationSettings: {
+      assigned: { type: Boolean, default: true },
+      statusChanged: { type: Boolean, default: true },
+      dueToday: { type: Boolean, default: true },
+    },
   },
   {
     timestamps: true,

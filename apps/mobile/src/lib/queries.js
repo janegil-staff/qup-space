@@ -17,6 +17,27 @@ export const keys = {
 
 const onError = (err) => Alert.alert('Something went wrong', err.message);
 
+export function useNotificationSettings() {
+  return useQuery({
+    queryKey: ['notification-settings'],
+    queryFn: () => get('/me/notification-settings').then((d) => d.settings),
+  });
+}
+
+/** Flips a setting immediately, then saves it. */
+export function useUpdateNotificationSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => patch('/me/notification-settings', body).then((d) => d.settings),
+    onMutate: (body) => qc.setQueryData(['notification-settings'], (old) => ({ ...old, ...body })),
+    onSuccess: (settings) => qc.setQueryData(['notification-settings'], settings),
+    onError: (err) => {
+      onError(err);
+      qc.invalidateQueries({ queryKey: ['notification-settings'] });
+    },
+  });
+}
+
 export function useWorkspaces() {
   return useQuery({
     queryKey: keys.workspaces,

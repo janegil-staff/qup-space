@@ -3,12 +3,27 @@ import { Membership } from '../models/Membership.js';
 import { Task } from '../models/Task.js';
 import { ORDER_STEP, orderBetween } from '../services/ordering.js';
 import { nextTaskNumber } from '../services/projectService.js';
+import { env } from '../config/env.js';
 import { publishTask, publishTaskDeleted } from '../realtime/publish.js';
+import {
+  addedIds,
+  notifyAssigned,
+  notifyStatusChanged,
+} from '../services/push/taskNotifications.js';
 import { AppError } from '../utils/AppError.js';
 
 const ASSIGNEE_FIELDS = 'name email avatarUrl';
 
 // ---------------------------------------------------------------- helpers
+
+/**
+ * Run push notifications without delaying the response in production.
+ * Tests wait for them so they can check what was sent.
+ */
+async function notifyLater(send) {
+  if (env.isTest) await send();
+  else send().catch(() => {});
+}
 
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -159,6 +174,14 @@ export async function create(req, res) {
 
   const [view] = await withCounts([task]);
   publishTask(req, 'task:created', view);
+  await notifyLater(() =>
+    notifyAssigned({
+      actor: req.user,
+      task,
+      assigneeIds: addedIds([], assignees),
+      workspaceId: req.workspace._id,
+    }),
+  );
   res.status(201).json({ task: view });
 }
 
@@ -187,26 +210,44 @@ export async function get(req, res) {
 export async function update(req, res) {
   const task = req.task;
   const { title, description, priority, assignees, labels, dueDate } = req.body;
+  const previousAssignees = [...task.assignees];
+  let newStatus = null;
 
   if (title !== undefined) task.title = title;
   if (description !== undefined) task.description = description;
   if (priority !== undefined) task.priority = priority;
   if (labels !== undefined) task.labels = labels;
-  if (dueDate !== undefined) task.dueDate = dueDate ? new Date(dueDate) : null;
+  if (dueDate !== undefined) {
+    task.dueDate = dueDate ? new Date(dueDate) : null;
+    task.dueReminderAt = null; // a new date gets its own reminder
+  }
   if (assignees !== undefined) {
     await requireMembers(req.workspace._id, assignees);
     task.assignees = assignees;
   }
   if (req.body.status !== undefined && req.body.status !== task.status) {
-    const status = requireStatus(req.project, req.body.status);
-    task.order = await endOfColumn(req.project._id, status.id, task.parent);
-    applyStatus(task, status);
+    newStatus = requireStatus(req.project, req.body.status);
+    task.order = await endOfColumn(req.project._id, newStatus.id, task.parent);
+    applyStatus(task, newStatus);
   }
 
   await task.save();
   await task.populate('assignees', ASSIGNEE_FIELDS);
   const [view] = await withCounts([task]);
   publishTask(req, 'task:updated', view);
+  const workspaceId = req.workspace._id;
+  await notifyLater(() =>
+    Promise.all([
+      assignees !== undefined &&
+        notifyAssigned({
+          actor: req.user,
+          task,
+          assigneeIds: addedIds(previousAssignees, assignees),
+          workspaceId,
+        }),
+      newStatus && notifyStatusChanged({ actor: req.user, task, status: newStatus, workspaceId }),
+    ]),
+  );
   res.json({ task: view });
 }
 
@@ -263,12 +304,18 @@ export async function move(req, res) {
     }
   }
 
+  const statusChanged = task.status !== status.id;
   task.order = order;
   applyStatus(task, status);
   await task.save();
   await task.populate('assignees', ASSIGNEE_FIELDS);
   const [view] = await withCounts([task]);
   publishTask(req, 'task:updated', view);
+  if (statusChanged) {
+    await notifyLater(() =>
+      notifyStatusChanged({ actor: req.user, task, status, workspaceId: req.workspace._id }),
+    );
+  }
   res.json({ task: view });
 }
 

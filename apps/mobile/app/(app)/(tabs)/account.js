@@ -1,13 +1,19 @@
 // apps/mobile/app/(app)/(tabs)/account.js
-import { createWorkspaceSchema } from '@qup-space/shared';
+import { NOTIFICATION_KINDS, createWorkspaceSchema } from '@qup-space/shared';
 import Constants from 'expo-constants';
-import { Check, LogOut, Plus } from 'lucide-react-native';
-import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { Bell, Check, LogOut, Plus } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { LargeHeader } from '../../../src/components/Header';
 import { Avatar, Button, FormError, Sheet, TextField } from '../../../src/components/ui';
 import { useAuth } from '../../../src/lib/auth';
-import { useCreateWorkspace } from '../../../src/lib/queries';
+import { openSystemSettings, pushPermission, registerForPush } from '../../../src/lib/push';
+import {
+  useCreateWorkspace,
+  useNotificationSettings,
+  useUpdateNotificationSettings,
+} from '../../../src/lib/queries';
 import { useForm } from '../../../src/lib/useForm';
 import { useCurrentWorkspace } from '../../../src/lib/workspace';
 import { colors, radius, shadow, text } from '../../../src/theme';
@@ -31,6 +37,83 @@ function NewWorkspaceSheet({ visible, onClose, onCreated }) {
         <Button title="Create workspace" onPress={onSubmit} loading={submitting} />
       </View>
     </Sheet>
+  );
+}
+
+const KIND_LABELS = {
+  assigned: 'Assigned to me',
+  statusChanged: 'Status changes',
+  dueToday: 'Due today reminder',
+};
+
+function Notifications() {
+  const { data: settings } = useNotificationSettings();
+  const update = useUpdateNotificationSettings();
+  const [permission, setPermission] = useState(null);
+
+  // Re-check when the screen is shown again (e.g. after visiting the system settings).
+  useFocusEffect(
+    useCallback(() => {
+      pushPermission().then(setPermission);
+    }, []),
+  );
+
+  const enable = async () => {
+    if (permission === 'denied') return openSystemSettings();
+    await registerForPush();
+    setPermission(await pushPermission());
+  };
+
+  const status =
+    permission === 'granted'
+      ? { label: 'On', color: colors.green }
+      : permission === 'unavailable'
+        ? { label: 'Only on a real phone', color: colors.muted }
+        : permission === 'expo-go'
+          ? { label: 'Needs a development build (not Expo Go)', color: colors.muted }
+          : {
+              label: permission === 'denied' ? 'Off — turn on in Settings' : 'Off',
+              color: colors.amber,
+            };
+
+  return (
+    <>
+      <Text style={s.section}>Notifications</Text>
+      <View style={s.card}>
+        <Pressable
+          onPress={['undetermined', 'denied'].includes(permission) ? enable : undefined}
+          style={s.wsRow}
+        >
+          <View style={[s.wsBadge, { backgroundColor: colors.brandSoft }]}>
+            <Bell size={18} color={colors.brand} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[text.body, { fontWeight: '600' }]}>Push notifications</Text>
+            <Text style={[text.small, { color: status.color }]}>
+              {permission ? status.label : ' '}
+            </Text>
+          </View>
+          {(permission === 'undetermined' || permission === 'denied') && (
+            <Text style={{ color: colors.brand, fontWeight: '600' }}>Turn on</Text>
+          )}
+        </Pressable>
+        {Object.keys(NOTIFICATION_KINDS).map((kind) => (
+          <View key={kind} style={[s.wsRow, s.divider]}>
+            <View style={{ flex: 1 }}>
+              <Text style={text.body}>{KIND_LABELS[kind]}</Text>
+              <Text style={text.small}>{NOTIFICATION_KINDS[kind]}</Text>
+            </View>
+            <Switch
+              value={settings?.[kind] ?? true}
+              disabled={!settings}
+              onValueChange={(value) => update.mutate({ [kind]: value })}
+              trackColor={{ true: colors.brand }}
+              thumbColor="#fff"
+            />
+          </View>
+        ))}
+      </View>
+    </>
   );
 }
 
@@ -89,6 +172,8 @@ export default function Account() {
           <Text style={[text.body, { color: colors.brand, fontWeight: '600' }]}>New workspace</Text>
         </Pressable>
       </View>
+
+      <Notifications />
 
       <View style={{ paddingHorizontal: 16, marginTop: 28 }}>
         <Button title="Log out" variant="danger" icon={LogOut} onPress={confirmLogout} />

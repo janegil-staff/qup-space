@@ -215,6 +215,39 @@ the Android emulator needs `10.0.2.2`, and a real phone with Expo Go needs your 
 - **React version:** the root `package.json` pins React with `overrides`, so Expo and Next.js share
   one copy (`react@19.3.0`). Keep them in step when upgrading Expo.
 
+## Push notifications
+
+The API sends pushes through [Expo's push service](https://docs.expo.dev/push-notifications/sending-notifications/):
+
+| When                                     | Who gets it                                                                             | Setting         |
+| ---------------------------------------- | --------------------------------------------------------------------------------------- | --------------- |
+| Someone assigns you a task               | the new assignees (not the person who assigned)                                         | `assigned`      |
+| A task you're on moves to another column | its assignees (not the person who moved it)                                             | `statusChanged` |
+| A task you're on is due today            | its assignees, once per day after `DUE_REMINDER_HOUR_UTC` (one summary push if several) | `dueToday`      |
+
+Tapping a notification opens the task (or the Today screen for a summary), switching workspace if needed.
+
+| Method | Path                               | Body                      | Result                                                |
+| ------ | ---------------------------------- | ------------------------- | ----------------------------------------------------- |
+| POST   | `/api/v1/me/devices`               | `token, platform`         | save this device's Expo push token                    |
+| DELETE | `/api/v1/me/devices`               | `token`                   | forget it (the app does this on log out)              |
+| GET    | `/api/v1/me/notification-settings` | –                         | `{ settings: { assigned, statusChanged, dueToday } }` |
+| PATCH  | `/api/v1/me/notification-settings` | any of the three booleans | updated settings                                      |
+
+Tokens that Expo reports as `DeviceNotRegistered` are deleted automatically. Pushes never slow down
+or fail the request that caused them.
+
+**Testing push on a phone.** Expo Go can't receive remote pushes (Expo SDK 53+), so use a development build:
+
+```bash
+cd apps/mobile
+npx eas init                  # creates the EAS project and fills extra.eas.projectId in app.json
+npm run build:dev:ios         # or build:dev:android; install the build on your phone
+npm start                     # the dev build connects to Metro like Expo Go does
+```
+
+Everything else in the app keeps working in Expo Go; the Account screen just shows that push needs a development build.
+
 ## Real-time
 
 The API runs a Socket.IO server on the same port. The web app connects with the access token,
@@ -266,6 +299,6 @@ a MongoDB Atlas `MONGODB_URI` and a long random `JWT_ACCESS_SECRET`.
 2. ✅ Workspaces, members, invites, roles
 3. ✅ Projects + tasks API, Next.js web app with Kanban board
 4. ✅ Real-time updates and presence with Socket.IO
-5. ✅ Expo mobile app (push notifications next)
+5. ✅ Expo mobile app with push notifications
 6. Comments, activity, notifications, My Work dashboard
 7. Marketing site, Stripe billing, deployment

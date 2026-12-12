@@ -9,6 +9,7 @@ import {
   refreshSession,
   saveSession,
 } from './api';
+import { unregisterPush } from './push';
 import { closeSocket } from './socket';
 import { getItem } from './storage';
 
@@ -56,6 +57,7 @@ export function AuthProvider({ children }) {
   );
 
   const logout = useCallback(async () => {
+    await unregisterPush();
     try {
       await post('/auth/logout', { refreshToken: (await getItem('qs.refreshToken')) ?? undefined });
     } catch {

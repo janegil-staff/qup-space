@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
+import { startDueReminderJob } from './jobs/dueReminders.js';
 import { closeRealtime, initRealtime } from './realtime/socket.js';
 
 async function main() {
@@ -12,12 +13,14 @@ async function main() {
   const app = createApp();
   const server = createServer(app);
   initRealtime(server);
+  const stopJobs = startDueReminderJob();
   server.listen(env.PORT, () => {
     console.log(`✓ Qup Space API on http://localhost:${env.PORT} (${env.NODE_ENV}), real-time on`);
   });
 
   const shutdown = (signal) => {
     console.log(`${signal} received, shutting down…`);
+    stopJobs();
     server.close(async () => {
       await closeRealtime();
       await disconnectDb();
