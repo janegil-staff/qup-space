@@ -43,6 +43,7 @@ function NewWorkspaceSheet({ visible, onClose, onCreated }) {
 const KIND_LABELS = {
   assigned: 'Assigned to me',
   statusChanged: 'Status changes',
+  comments: 'Comments',
   dueToday: 'Due today reminder',
 };
 

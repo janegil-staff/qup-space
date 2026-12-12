@@ -2,7 +2,7 @@
 'use client';
 
 import clsx from 'clsx';
-import { Check, ChevronsUpDown, Home, LogOut, Plus, Users } from 'lucide-react';
+import { Bell, Check, ChevronsUpDown, Home, LogOut, Plus, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -11,7 +11,7 @@ import { Avatar } from './ui/Avatar';
 import { LogoMark } from './ui/Logo';
 import { Menu, MenuItem } from './ui/Menu';
 import { useAuth } from '@/lib/auth';
-import { useProjects, useWorkspace, useWorkspaces } from '@/lib/queries';
+import { useNotifications, useProjects, useWorkspace, useWorkspaces } from '@/lib/queries';
 
 function WorkspaceBadge({ workspace, size = 'md' }) {
   return (
@@ -78,7 +78,7 @@ function WorkspaceSwitcher({ workspaceId, onCreate }) {
   );
 }
 
-function NavLink({ href, icon: Icon, active, children }) {
+function NavLink({ href, icon: Icon, active, children, badge }) {
   return (
     <Link
       href={href}
@@ -88,7 +88,12 @@ function NavLink({ href, icon: Icon, active, children }) {
       )}
     >
       <Icon className="h-4 w-4" />
-      {children}
+      <span className="flex-1">{children}</span>
+      {badge > 0 && (
+        <span className="min-w-5 rounded-full bg-brand-600 px-1.5 text-center text-[11px] font-semibold leading-5 text-white">
+          {badge > 99 ? '99+' : badge}
+        </span>
+      )}
     </Link>
   );
 }
@@ -98,6 +103,7 @@ export function Sidebar({ workspaceId, onNavigate }) {
   const { user, logout } = useAuth();
   const { data: workspace } = useWorkspace(workspaceId);
   const { data: projects = [] } = useProjects(workspaceId);
+  const { data: inbox } = useNotifications(workspaceId);
   const [creatingProject, setCreatingProject] = useState(false);
   const [creatingWorkspace, setCreatingWorkspace] = useState(false);
   const base = `/w/${workspaceId}`;
@@ -113,6 +119,14 @@ export function Sidebar({ workspaceId, onNavigate }) {
       <div className="mt-5 space-y-0.5">
         <NavLink href={base} icon={Home} active={pathname === base}>
           Home
+        </NavLink>
+        <NavLink
+          href={`${base}/inbox`}
+          icon={Bell}
+          active={pathname === `${base}/inbox`}
+          badge={inbox?.unreadCount}
+        >
+          Inbox
         </NavLink>
         <NavLink href={`${base}/members`} icon={Users} active={pathname === `${base}/members`}>
           Members

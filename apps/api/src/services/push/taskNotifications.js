@@ -5,6 +5,7 @@ import { notifyUsers } from './notify.js';
 const taskData = (task, workspaceId) => ({
   type: 'task',
   taskId: String(task._id ?? task.id),
+  projectId: String(task.project?._id ?? task.project),
   workspaceId: String(workspaceId),
 });
 
@@ -20,7 +21,7 @@ export function notifyAssigned({ actor, task, assigneeIds, workspaceId }) {
       body: `${actor.name} assigned you ${task.key}: ${task.title}`,
       data: taskData(task, workspaceId),
     },
-    { setting: 'assigned', exclude: actor._id ?? actor.id },
+    { setting: 'assigned', exclude: actor._id ?? actor.id, actorId: actor._id ?? actor.id },
   );
 }
 
@@ -33,7 +34,21 @@ export function notifyStatusChanged({ actor, task, status, workspaceId }) {
       body: `${actor.name} moved “${task.title}”`,
       data: taskData(task, workspaceId),
     },
-    { setting: 'statusChanged', exclude: actor._id ?? actor.id },
+    { setting: 'statusChanged', exclude: actor._id ?? actor.id, actorId: actor._id ?? actor.id },
+  );
+}
+
+/** Push to everyone involved in a task (assignees, creator, earlier commenters) except the author. */
+export function notifyCommented({ actor, task, comment, participantIds, workspaceId }) {
+  const preview = comment.body.length > 140 ? `${comment.body.slice(0, 140)}…` : comment.body;
+  return notifyUsers(
+    participantIds,
+    {
+      title: `${actor.name} commented on ${task.key}`,
+      body: preview,
+      data: taskData(task, workspaceId),
+    },
+    { setting: 'comments', exclude: actor._id ?? actor.id, actorId: actor._id ?? actor.id },
   );
 }
 

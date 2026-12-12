@@ -1,6 +1,9 @@
 // apps/api/src/controllers/taskController.js
+import { Activity } from '../models/Activity.js';
+import { Comment } from '../models/Comment.js';
 import { Membership } from '../models/Membership.js';
 import { Task } from '../models/Task.js';
+import { diffTask, logActivity, snapshot } from '../services/activity.js';
 import { ORDER_STEP, orderBetween } from '../services/ordering.js';
 import { nextTaskNumber } from '../services/projectService.js';
 import { env } from '../config/env.js';
@@ -88,22 +91,33 @@ async function rebalance(projectId, statusId, parentId, excludeId) {
 
 async function withCounts(tasks) {
   if (!tasks.length) return [];
-  const rows = await Task.aggregate([
-    { $match: { parent: { $in: tasks.map((t) => t._id) } } },
-    {
-      $group: {
-        _id: '$parent',
-        total: { $sum: 1 },
-        done: { $sum: { $cond: [{ $ne: ['$completedAt', null] }, 1, 0] } },
+  const taskIds = tasks.map((t) => t._id);
+  const [rows, commentRows] = await Promise.all([
+    Task.aggregate([
+      { $match: { parent: { $in: taskIds } } },
+      {
+        $group: {
+          _id: '$parent',
+          total: { $sum: 1 },
+          done: { $sum: { $cond: [{ $ne: ['$completedAt', null] }, 1, 0] } },
+        },
       },
-    },
+    ]),
+    Comment.aggregate([
+      { $match: { task: { $in: taskIds } } },
+      { $group: { _id: '$task', n: { $sum: 1 } } },
+    ]),
   ]);
   const counts = Object.fromEntries(rows.map((r) => [r._id.toString(), r]));
+  const comments = Object.fromEntries(commentRows.map((r) => [r._id.toString(), r.n]));
   return tasks.map((t) => ({
     ...t.toJSON(),
     subtaskCount: { total: counts[t.id]?.total ?? 0, done: counts[t.id]?.done ?? 0 },
+    commentCount: comments[t.id] ?? 0,
   }));
 }
+
+const statusNamer = (project) => (id) => project.findStatus(id)?.name ?? id;
 
 // ---------------------------------------------------------------- handlers
 
@@ -170,6 +184,7 @@ export async function create(req, res) {
   });
   applyStatus(task, status);
   await task.save();
+  await logActivity({ task, actorId: req.user._id, entries: [{ type: 'created', data: {} }] });
   await task.populate('assignees', ASSIGNEE_FIELDS);
 
   const [view] = await withCounts([task]);
@@ -211,6 +226,7 @@ export async function update(req, res) {
   const task = req.task;
   const { title, description, priority, assignees, labels, dueDate } = req.body;
   const previousAssignees = [...task.assignees];
+  const before = snapshot(task);
   let newStatus = null;
 
   if (title !== undefined) task.title = title;
@@ -232,6 +248,11 @@ export async function update(req, res) {
   }
 
   await task.save();
+  await logActivity({
+    task,
+    actorId: req.user._id,
+    entries: diffTask(before, snapshot(task), statusNamer(req.project)),
+  });
   await task.populate('assignees', ASSIGNEE_FIELDS);
   const [view] = await withCounts([task]);
   publishTask(req, 'task:updated', view);
@@ -305,9 +326,18 @@ export async function move(req, res) {
   }
 
   const statusChanged = task.status !== status.id;
+  const fromStatus = task.status;
   task.order = order;
   applyStatus(task, status);
   await task.save();
+  if (statusChanged) {
+    const name = statusNamer(req.project);
+    await logActivity({
+      task,
+      actorId: req.user._id,
+      entries: [{ type: 'status', data: { from: name(fromStatus), to: status.name } }],
+    });
+  }
   await task.populate('assignees', ASSIGNEE_FIELDS);
   const [view] = await withCounts([task]);
   publishTask(req, 'task:updated', view);
@@ -320,7 +350,12 @@ export async function move(req, res) {
 }
 
 export async function remove(req, res) {
-  await Task.deleteMany({ $or: [{ _id: req.task._id }, { parent: req.task._id }] });
+  const ids = [req.task._id, ...(await Task.find({ parent: req.task._id }).distinct('_id'))];
+  await Promise.all([
+    Task.deleteMany({ _id: { $in: ids } }),
+    Comment.deleteMany({ task: { $in: ids } }),
+    Activity.deleteMany({ task: { $in: ids } }),
+  ]);
   publishTaskDeleted(req, req.task);
   res.status(204).end();
 }

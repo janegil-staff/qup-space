@@ -72,9 +72,15 @@ describe('settings', () => {
       assigned: true,
       statusChanged: true,
       dueToday: true,
+      comments: true,
     });
     const res = await kari.patch('/api/v1/me/notification-settings', { statusChanged: false });
-    expect(res.body.settings).toEqual({ assigned: true, statusChanged: false, dueToday: true });
+    expect(res.body.settings).toEqual({
+      assigned: true,
+      statusChanged: false,
+      dueToday: true,
+      comments: true,
+    });
   });
 });
 

@@ -22,6 +22,7 @@ import { Input, Select, Textarea } from '../ui/Input';
 import { Menu } from '../ui/Menu';
 import { PRIORITY_META, PriorityIcon } from '../ui/Priority';
 import { Spinner } from '../ui/Spinner';
+import { CommentComposer, TaskTimeline } from './TaskTimeline';
 import { toDateInput } from '@/lib/format';
 import { useCreateTask, useDeleteTask, useMembers, useTask, useUpdateTask } from '@/lib/queries';
 
@@ -317,7 +318,9 @@ function DrawerContent({ workspaceId, task, canEdit, onClose }) {
         </section>
 
         {!task.parent && <Subtasks workspaceId={workspaceId} task={task} canEdit={canEdit} />}
+        <TaskTimeline workspaceId={workspaceId} taskId={task.id} />
       </div>
+      <CommentComposer workspaceId={workspaceId} taskId={task.id} />
     </>
   );
 }

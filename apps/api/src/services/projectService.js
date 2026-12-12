@@ -1,5 +1,7 @@
 // apps/api/src/services/projectService.js
 import { DEFAULT_STATUSES } from '@qup-space/shared';
+import { Activity } from '../models/Activity.js';
+import { Comment } from '../models/Comment.js';
 import { Project } from '../models/Project.js';
 import { Task } from '../models/Task.js';
 
@@ -49,12 +51,16 @@ export async function nextTaskNumber(projectId) {
   const project = await Project.findByIdAndUpdate(
     projectId,
     { $inc: { taskCounter: 1 } },
-    { new: true, projection: { taskCounter: 1 } },
+    { returnDocument: 'after', projection: { taskCounter: 1 } },
   );
   return project.taskCounter;
 }
 
 export async function deleteProject(project) {
-  await Task.deleteMany({ project: project._id });
+  await Promise.all([
+    Task.deleteMany({ project: project._id }),
+    Comment.deleteMany({ project: project._id }),
+    Activity.deleteMany({ project: project._id }),
+  ]);
   await project.deleteOne();
 }

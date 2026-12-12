@@ -4,7 +4,7 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import clsx from 'clsx';
-import { CalendarDays, ListChecks } from 'lucide-react';
+import { CalendarDays, ListChecks, MessageSquare } from 'lucide-react';
 import { AvatarStack } from '../ui/Avatar';
 import { PriorityIcon } from '../ui/Priority';
 import { formatDue, isOverdue } from '@/lib/format';
@@ -46,7 +46,10 @@ export function TaskCardBody({ task, dragging = false, overlay = false }) {
           ))}
         </div>
       )}
-      {(task.dueDate || subtasks.total > 0 || task.assignees?.length > 0) && (
+      {(task.dueDate ||
+        subtasks.total > 0 ||
+        task.commentCount > 0 ||
+        task.assignees?.length > 0) && (
         <div className="mt-3 flex items-center gap-3 text-[12px] text-slate-500">
           {task.dueDate && (
             <span
@@ -63,6 +66,12 @@ export function TaskCardBody({ task, dragging = false, overlay = false }) {
             <span className="inline-flex items-center gap-1 tabular-nums">
               <ListChecks className="h-3.5 w-3.5" />
               {subtasks.done}/{subtasks.total}
+            </span>
+          )}
+          {task.commentCount > 0 && (
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <MessageSquare className="h-3.5 w-3.5" />
+              {task.commentCount}
             </span>
           )}
           <span className="ml-auto">

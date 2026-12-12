@@ -131,6 +131,10 @@ export const emitToProject = (projectId, event, payload, except) =>
 export const emitToWorkspace = (workspaceId, event, payload, except) =>
   emit(rooms.workspace(String(workspaceId)), event, payload, except);
 
+/** To all of one user's connected devices. */
+export const emitToUser = (userId, event, payload) =>
+  emit(rooms.user(String(userId)), event, payload);
+
 /** After a member is removed: take all their sockets out of the workspace and its projects. */
 export async function removeUserFromWorkspace(userId, workspaceId) {
   if (!io) return;

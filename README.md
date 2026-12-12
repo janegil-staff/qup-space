@@ -215,6 +215,32 @@ the Android emulator needs `10.0.2.2`, and a real phone with Expo Go needs your 
 - **React version:** the root `package.json` pins React with `overrides`, so Expo and Next.js share
   one copy (`react@19.3.0`). Keep them in step when upgrading Expo.
 
+## Comments, activity and inbox
+
+All under `/api/v1/workspaces/:workspaceId` (Bearer token). Guests can read and comment.
+
+| Method | Path                      | Body   | Result                                                                                |
+| ------ | ------------------------- | ------ | ------------------------------------------------------------------------------------- |
+| GET    | `/tasks/:taskId/comments` | –      | `{ comments }` oldest first, with `author`                                            |
+| POST   | `/tasks/:taskId/comments` | `body` | `201 { comment }`; notifies assignees, creator and earlier commenters                 |
+| PATCH  | `/comments/:commentId`    | `body` | your own comments only; sets `editedAt`                                               |
+| DELETE | `/comments/:commentId`    | –      | your own, or any as admin                                                             |
+| GET    | `/tasks/:taskId/activity` | –      | `{ activity }`: created, title, status, priority, assignees, due, labels, description |
+
+Activity stores names as they were (e.g. `{ type: 'status', data: { from: 'To do', to: 'Done' } }`),
+so history still reads correctly after columns or people are renamed. Task lists include `commentCount`.
+
+**Inbox** (`/api/v1/me`):
+
+| Method | Path                  | Body / query                                         | Result                                        |
+| ------ | --------------------- | ---------------------------------------------------- | --------------------------------------------- |
+| GET    | `/notifications`      | `?workspaceId= &unread=true &before=<iso> &limit=30` | `{ notifications, unreadCount }` newest first |
+| POST   | `/notifications/read` | `{ ids }` or `{ all: true, workspaceId? }`           | marks them read                               |
+
+Every assignment, column change, comment and due-today reminder lands in the inbox (live via the
+`notification:new` socket event). Push follows the per-kind settings; the inbox always gets it.
+Notifications are deleted after 90 days.
+
 ## Push notifications
 
 The API sends pushes through [Expo's push service](https://docs.expo.dev/push-notifications/sending-notifications/):
@@ -300,5 +326,5 @@ a MongoDB Atlas `MONGODB_URI` and a long random `JWT_ACCESS_SECRET`.
 3. ✅ Projects + tasks API, Next.js web app with Kanban board
 4. ✅ Real-time updates and presence with Socket.IO
 5. ✅ Expo mobile app with push notifications
-6. Comments, activity, notifications, My Work dashboard
+6. ✅ Comments, activity history and inbox
 7. Marketing site, Stripe billing, deployment

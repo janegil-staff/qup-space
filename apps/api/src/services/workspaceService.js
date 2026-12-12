@@ -1,6 +1,9 @@
 // apps/api/src/services/workspaceService.js
+import { Activity } from '../models/Activity.js';
+import { Comment } from '../models/Comment.js';
 import { Invite } from '../models/Invite.js';
 import { Membership } from '../models/Membership.js';
+import { Notification } from '../models/Notification.js';
 import { Project } from '../models/Project.js';
 import { Task } from '../models/Task.js';
 import { Workspace } from '../models/Workspace.js';
@@ -67,6 +70,9 @@ export async function deleteWorkspace(workspace) {
     Invite.deleteMany({ workspace: workspace._id }),
     Project.deleteMany({ workspace: workspace._id }),
     Task.deleteMany({ workspace: workspace._id }),
+    Comment.deleteMany({ workspace: workspace._id }),
+    Activity.deleteMany({ workspace: workspace._id }),
+    Notification.deleteMany({ workspace: workspace._id }),
   ]);
   await workspace.deleteOne();
 }

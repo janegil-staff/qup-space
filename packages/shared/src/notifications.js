@@ -6,12 +6,14 @@ export const NOTIFICATION_KINDS = Object.freeze({
   assigned: 'When someone assigns a task to me',
   statusChanged: 'When a task I am assigned to changes column',
   dueToday: 'A morning reminder for tasks due today',
+  comments: 'When someone comments on a task I am on',
 });
 
 export const DEFAULT_NOTIFICATION_SETTINGS = Object.freeze({
   assigned: true,
   statusChanged: true,
   dueToday: true,
+  comments: true,
 });
 
 export const notificationSettingsSchema = z
@@ -19,6 +21,7 @@ export const notificationSettingsSchema = z
     assigned: z.boolean().optional(),
     statusChanged: z.boolean().optional(),
     dueToday: z.boolean().optional(),
+    comments: z.boolean().optional(),
   })
   .strict();
 

@@ -15,6 +15,7 @@ import { inviteLimiter } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import { requireWorkspace } from '../middleware/workspaceAccess.js';
+import commentRoutes from './commentRoutes.js';
 import projectRoutes from './projectRoutes.js';
 import taskRoutes from './taskRoutes.js';
 
@@ -61,5 +62,6 @@ router.delete('/:workspaceId/invites/:inviteId', requireWorkspace('admin'), invi
 router.get('/:workspaceId/my-tasks', requireWorkspace('guest'), tasks.mine);
 router.use('/:workspaceId/projects', projectRoutes);
 router.use('/:workspaceId/tasks', taskRoutes);
+router.use('/:workspaceId/comments', commentRoutes);
 
 export default router;

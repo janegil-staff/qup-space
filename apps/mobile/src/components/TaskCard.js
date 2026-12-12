@@ -1,5 +1,5 @@
 // apps/mobile/src/components/TaskCard.js
-import { CalendarDays, ListChecks } from 'lucide-react-native';
+import { CalendarDays, ListChecks, MessageSquare } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { formatDue, isOverdue } from '../lib/format';
 import { colors, text } from '../theme';
@@ -25,7 +25,7 @@ export function TaskCard({ task, onPress, onLongPress }) {
           ))}
         </View>
       )}
-      {(task.dueDate || subs.total > 0 || task.assignees?.length > 0) && (
+      {(task.dueDate || subs.total > 0 || task.commentCount > 0 || task.assignees?.length > 0) && (
         <View style={[s.row, { marginTop: 4 }]}>
           <View style={{ flexDirection: 'row', gap: 12 }}>
             {task.dueDate && (
@@ -34,6 +34,12 @@ export function TaskCard({ task, onPress, onLongPress }) {
                 <Text style={[s.metaText, overdue && { color: colors.red, fontWeight: '600' }]}>
                   {formatDue(task.dueDate)}
                 </Text>
+              </View>
+            )}
+            {task.commentCount > 0 && (
+              <View style={s.meta}>
+                <MessageSquare size={14} color={colors.muted} />
+                <Text style={s.metaText}>{task.commentCount}</Text>
               </View>
             )}
             {subs.total > 0 && (

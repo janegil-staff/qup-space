@@ -26,6 +26,7 @@ export function RealtimeProvider({ workspaceId, onRemoved, children }) {
     const listKey = (task) => keys.tasks(workspaceId, String(task.project));
     const touch = (task) => {
       qc.invalidateQueries({ queryKey: keys.task(workspaceId, task.id) });
+      qc.invalidateQueries({ queryKey: keys.activity(workspaceId, task.id) });
       if (task.parent) {
         qc.invalidateQueries({ queryKey: keys.task(workspaceId, String(task.parent)) });
         qc.invalidateQueries({ queryKey: listKey(task) });
@@ -67,6 +68,18 @@ export function RealtimeProvider({ workspaceId, onRemoved, children }) {
         qc.invalidateQueries({ queryKey: keys.workspace(workspaceId) });
       },
       'workspace:updated': () => qc.invalidateQueries({ queryKey: keys.workspaces }),
+      'comment:created': ({ taskId }) => {
+        qc.invalidateQueries({ queryKey: keys.comments(workspaceId, taskId) });
+        qc.invalidateQueries({ queryKey: ['tasks', workspaceId] });
+      },
+      'comment:updated': ({ taskId }) =>
+        qc.invalidateQueries({ queryKey: keys.comments(workspaceId, taskId) }),
+      'comment:deleted': ({ taskId }) => {
+        qc.invalidateQueries({ queryKey: keys.comments(workspaceId, taskId) });
+        qc.invalidateQueries({ queryKey: ['tasks', workspaceId] });
+      },
+      'notification:new': ({ notification }) =>
+        qc.invalidateQueries({ queryKey: keys.notifications(String(notification.workspace)) }),
       'workspace:deleted': () => removed('This workspace was deleted.'),
       'workspace:removed': (p) =>
         p.workspaceId === workspaceId && removed('You were removed from this workspace.'),

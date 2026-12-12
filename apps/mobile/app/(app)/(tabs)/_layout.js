@@ -1,9 +1,14 @@
 // apps/mobile/app/(app)/(tabs)/_layout.js
 import { Tabs } from 'expo-router';
-import { CircleUserRound, FolderKanban, Sun, Users } from 'lucide-react-native';
+import { Bell, CircleUserRound, FolderKanban, Sun, Users } from 'lucide-react-native';
+import { useNotifications } from '../../../src/lib/queries';
+import { useCurrentWorkspace } from '../../../src/lib/workspace';
 import { colors } from '../../../src/theme';
 
 export default function TabsLayout() {
+  const { workspaceId } = useCurrentWorkspace();
+  const { data: inbox } = useNotifications(workspaceId);
+  const unread = inbox?.unreadCount ?? 0;
   return (
     <Tabs
       screenOptions={{
@@ -24,6 +29,15 @@ export default function TabsLayout() {
         options={{
           title: 'Projects',
           tabBarIcon: ({ color }) => <FolderKanban size={22} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="inbox"
+        options={{
+          title: 'Inbox',
+          tabBarIcon: ({ color }) => <Bell size={22} color={color} />,
+          tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.brand, fontSize: 11 },
         }}
       />
       <Tabs.Screen

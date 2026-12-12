@@ -3,8 +3,19 @@ import { PRIORITIES, hasRole } from '@qup-space/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check, Plus, Trash2, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Composer, Timeline } from '../../../src/components/Timeline';
 import {
   Avatar,
   Chip,
@@ -133,199 +144,206 @@ export default function TaskScreen() {
         </Pressable>
       </View>
 
-      <ScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Draft
-          value={task.title}
-          editable={canEdit}
-          onSave={(v) => v.trim() && save({ title: v.trim() })}
-          style={s.title}
-          multiline
-        />
-
-        <Section title="Status">
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8 }}
-          >
-            {task.project.statuses.map((st) => (
-              <Chip
-                key={st.id}
-                label={st.name}
-                color={st.color}
-                active={task.status === st.id}
-                onPress={() => canEdit && st.id !== task.status && save({ status: st.id })}
-              />
-            ))}
-          </ScrollView>
-        </Section>
-
-        <Section title="Priority">
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8 }}
-          >
-            {[...PRIORITIES].reverse().map((p) => (
-              <Chip
-                key={p}
-                label={priorityLabel(p)}
-                icon={<PriorityIcon priority={p} size={14} />}
-                active={task.priority === p}
-                onPress={() => canEdit && save({ priority: p })}
-              />
-            ))}
-          </ScrollView>
-        </Section>
-
-        <Section
-          title="Due date"
-          right={
-            task.dueDate ? (
-              <Text
-                style={[
-                  text.small,
-                  isOverdue(task.dueDate, task.completedAt) && {
-                    color: colors.red,
-                    fontWeight: '600',
-                  },
-                ]}
-              >
-                {formatDue(task.dueDate)}
-              </Text>
-            ) : null
-          }
+        <ScrollView
+          contentContainerStyle={{ padding: 20, paddingBottom: 24 }}
+          keyboardShouldPersistTaps="handled"
         >
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {dueOptions.map(([label, date]) => (
-              <Chip
-                key={label}
-                label={label}
-                active={task.dueDate?.slice(0, 10) === date}
-                onPress={() => canEdit && save({ dueDate: date })}
-              />
-            ))}
-            {task.dueDate && (
-              <Chip label="Clear" onPress={() => canEdit && save({ dueDate: null })} />
-            )}
-          </View>
-        </Section>
-
-        <Section
-          title="Assignees"
-          right={
-            canEdit && (
-              <Pressable onPress={() => setPicking(true)} hitSlop={8}>
-                <Text style={{ color: colors.brand, fontWeight: '600' }}>Edit</Text>
-              </Pressable>
-            )
-          }
-        >
-          {task.assignees.length === 0 ? (
-            <Text style={text.small}>Nobody yet</Text>
-          ) : (
-            <View style={{ gap: 10 }}>
-              {task.assignees.map((a) => (
-                <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <Avatar user={a} size={30} />
-                  <Text style={text.body}>{a.name}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-        </Section>
-
-        <Section title="Labels">
           <Draft
-            value={task.labels.join(', ')}
+            value={task.title}
             editable={canEdit}
-            placeholder="design, bug"
-            onSave={(v) =>
-              save({
-                labels: v
-                  .split(',')
-                  .map((l) => l.trim())
-                  .filter(Boolean),
-              })
-            }
-            style={s.input}
-          />
-        </Section>
-
-        <Section title="Description">
-          <Draft
-            value={task.description}
-            editable={canEdit}
-            placeholder={canEdit ? 'Add more detail…' : 'No description'}
-            onSave={(v) => save({ description: v })}
+            onSave={(v) => v.trim() && save({ title: v.trim() })}
+            style={s.title}
             multiline
-            style={[s.input, { minHeight: 110, paddingTop: 12, textAlignVertical: 'top' }]}
           />
-        </Section>
 
-        {!task.parent && (
+          <Section title="Status">
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
+            >
+              {task.project.statuses.map((st) => (
+                <Chip
+                  key={st.id}
+                  label={st.name}
+                  color={st.color}
+                  active={task.status === st.id}
+                  onPress={() => canEdit && st.id !== task.status && save({ status: st.id })}
+                />
+              ))}
+            </ScrollView>
+          </Section>
+
+          <Section title="Priority">
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
+            >
+              {[...PRIORITIES].reverse().map((p) => (
+                <Chip
+                  key={p}
+                  label={priorityLabel(p)}
+                  icon={<PriorityIcon priority={p} size={14} />}
+                  active={task.priority === p}
+                  onPress={() => canEdit && save({ priority: p })}
+                />
+              ))}
+            </ScrollView>
+          </Section>
+
           <Section
-            title="Subtasks"
+            title="Due date"
             right={
-              task.subtasks.length > 0 && (
-                <Text style={text.small}>
-                  {task.subtasks.filter((x) => x.completedAt).length} of {task.subtasks.length}
+              task.dueDate ? (
+                <Text
+                  style={[
+                    text.small,
+                    isOverdue(task.dueDate, task.completedAt) && {
+                      color: colors.red,
+                      fontWeight: '600',
+                    },
+                  ]}
+                >
+                  {formatDue(task.dueDate)}
                 </Text>
-              )
+              ) : null
             }
           >
-            <View style={{ gap: 4 }}>
-              {task.subtasks.map((sub) => (
-                <Pressable
-                  key={sub.id}
-                  disabled={!canEdit}
-                  onPress={() =>
-                    update.mutate({
-                      id: sub.id,
-                      status: sub.completedAt ? openStatus.id : doneStatus.id,
-                    })
-                  }
-                  style={s.subRow}
-                >
-                  <View style={[s.check, sub.completedAt && s.checked]}>
-                    {sub.completedAt && <Check size={13} color="#fff" strokeWidth={3} />}
-                  </View>
-                  <Text
-                    style={[
-                      text.body,
-                      { flex: 1 },
-                      sub.completedAt && {
-                        color: colors.muted,
-                        textDecorationLine: 'line-through',
-                      },
-                    ]}
-                  >
-                    {sub.title}
-                  </Text>
-                </Pressable>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {dueOptions.map(([label, date]) => (
+                <Chip
+                  key={label}
+                  label={label}
+                  active={task.dueDate?.slice(0, 10) === date}
+                  onPress={() => canEdit && save({ dueDate: date })}
+                />
               ))}
-              {canEdit && (
-                <View style={s.subRow}>
-                  <Plus size={20} color={colors.muted} />
-                  <TextInput
-                    value={subtask}
-                    onChangeText={setSubtask}
-                    placeholder="Add a subtask"
-                    placeholderTextColor={colors.muted}
-                    onSubmitEditing={addSubtask}
-                    blurOnSubmit={false}
-                    returnKeyType="done"
-                    style={[text.body, { flex: 1, paddingVertical: 6 }]}
-                  />
-                </View>
+              {task.dueDate && (
+                <Chip label="Clear" onPress={() => canEdit && save({ dueDate: null })} />
               )}
             </View>
           </Section>
-        )}
-      </ScrollView>
+
+          <Section
+            title="Assignees"
+            right={
+              canEdit && (
+                <Pressable onPress={() => setPicking(true)} hitSlop={8}>
+                  <Text style={{ color: colors.brand, fontWeight: '600' }}>Edit</Text>
+                </Pressable>
+              )
+            }
+          >
+            {task.assignees.length === 0 ? (
+              <Text style={text.small}>Nobody yet</Text>
+            ) : (
+              <View style={{ gap: 10 }}>
+                {task.assignees.map((a) => (
+                  <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <Avatar user={a} size={30} />
+                    <Text style={text.body}>{a.name}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </Section>
+
+          <Section title="Labels">
+            <Draft
+              value={task.labels.join(', ')}
+              editable={canEdit}
+              placeholder="design, bug"
+              onSave={(v) =>
+                save({
+                  labels: v
+                    .split(',')
+                    .map((l) => l.trim())
+                    .filter(Boolean),
+                })
+              }
+              style={s.input}
+            />
+          </Section>
+
+          <Section title="Description">
+            <Draft
+              value={task.description}
+              editable={canEdit}
+              placeholder={canEdit ? 'Add more detail…' : 'No description'}
+              onSave={(v) => save({ description: v })}
+              multiline
+              style={[s.input, { minHeight: 110, paddingTop: 12, textAlignVertical: 'top' }]}
+            />
+          </Section>
+
+          {!task.parent && (
+            <Section
+              title="Subtasks"
+              right={
+                task.subtasks.length > 0 && (
+                  <Text style={text.small}>
+                    {task.subtasks.filter((x) => x.completedAt).length} of {task.subtasks.length}
+                  </Text>
+                )
+              }
+            >
+              <View style={{ gap: 4 }}>
+                {task.subtasks.map((sub) => (
+                  <Pressable
+                    key={sub.id}
+                    disabled={!canEdit}
+                    onPress={() =>
+                      update.mutate({
+                        id: sub.id,
+                        status: sub.completedAt ? openStatus.id : doneStatus.id,
+                      })
+                    }
+                    style={s.subRow}
+                  >
+                    <View style={[s.check, sub.completedAt && s.checked]}>
+                      {sub.completedAt && <Check size={13} color="#fff" strokeWidth={3} />}
+                    </View>
+                    <Text
+                      style={[
+                        text.body,
+                        { flex: 1 },
+                        sub.completedAt && {
+                          color: colors.muted,
+                          textDecorationLine: 'line-through',
+                        },
+                      ]}
+                    >
+                      {sub.title}
+                    </Text>
+                  </Pressable>
+                ))}
+                {canEdit && (
+                  <View style={s.subRow}>
+                    <Plus size={20} color={colors.muted} />
+                    <TextInput
+                      value={subtask}
+                      onChangeText={setSubtask}
+                      placeholder="Add a subtask"
+                      placeholderTextColor={colors.muted}
+                      onSubmitEditing={addSubtask}
+                      blurOnSubmit={false}
+                      returnKeyType="done"
+                      style={[text.body, { flex: 1, paddingVertical: 6 }]}
+                    />
+                  </View>
+                )}
+              </View>
+            </Section>
+          )}
+          <Timeline taskId={task.id} />
+        </ScrollView>
+        <Composer taskId={task.id} />
+      </KeyboardAvoidingView>
 
       <Sheet visible={picking} onClose={() => setPicking(false)} title="Assignees">
         <ScrollView style={{ maxHeight: 420 }}>

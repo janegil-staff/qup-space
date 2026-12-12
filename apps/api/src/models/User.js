@@ -26,6 +26,7 @@ const userSchema = new mongoose.Schema(
       assigned: { type: Boolean, default: true },
       statusChanged: { type: Boolean, default: true },
       dueToday: { type: Boolean, default: true },
+      comments: { type: Boolean, default: true },
     },
   },
   {

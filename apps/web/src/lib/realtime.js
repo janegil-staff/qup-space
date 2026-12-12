@@ -37,6 +37,7 @@ export function RealtimeProvider({ workspaceId, children }) {
     const listKey = (task) => keys.tasks(workspaceId, String(task.project));
     const touchTask = (task) => {
       qc.invalidateQueries({ queryKey: keys.task(workspaceId, task.id) });
+      qc.invalidateQueries({ queryKey: keys.activity(workspaceId, task.id) });
       if (task.parent) {
         qc.invalidateQueries({ queryKey: keys.task(workspaceId, String(task.parent)) });
         qc.invalidateQueries({ queryKey: listKey(task) }); // subtask counts
@@ -89,6 +90,32 @@ export function RealtimeProvider({ workspaceId, children }) {
       'workspace:updated': () => {
         qc.invalidateQueries({ queryKey: keys.workspace(workspaceId) });
         qc.invalidateQueries({ queryKey: keys.workspaces });
+      },
+      'comment:created': ({ taskId }) => {
+        qc.invalidateQueries({ queryKey: keys.comments(workspaceId, taskId) });
+        qc.invalidateQueries({ queryKey: ['tasks', workspaceId] });
+      },
+      'comment:updated': ({ taskId }) =>
+        qc.invalidateQueries({ queryKey: keys.comments(workspaceId, taskId) }),
+      'comment:deleted': ({ taskId }) => {
+        qc.invalidateQueries({ queryKey: keys.comments(workspaceId, taskId) });
+        qc.invalidateQueries({ queryKey: ['tasks', workspaceId] });
+      },
+      'notification:new': ({ notification }) => {
+        qc.invalidateQueries({ queryKey: keys.notifications(String(notification.workspace)) });
+        if (String(notification.workspace) !== workspaceId) return;
+        toast(notification.title, {
+          description: notification.body,
+          action: notification.data?.projectId
+            ? {
+                label: 'Open',
+                onClick: () =>
+                  router.push(
+                    `/w/${workspaceId}/projects/${notification.data.projectId}?task=${notification.data.taskId}`,
+                  ),
+              }
+            : undefined,
+        });
       },
       'workspace:deleted': () => leave('This workspace was deleted.'),
       'workspace:removed': (payload) =>

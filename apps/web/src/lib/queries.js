@@ -15,6 +15,9 @@ export const keys = {
   tasks: (ws, p) => ['tasks', ws, p],
   task: (ws, t) => ['task', ws, t],
   myTasks: (ws) => ['my-tasks', ws],
+  comments: (ws, t) => ['comments', ws, t],
+  activity: (ws, t) => ['activity', ws, t],
+  notifications: (ws) => ['notifications', ws],
 };
 
 const onError = (err) => toast.error(err.message);
@@ -219,5 +222,93 @@ export function useMoveTask(ws, projectId) {
       onError(err);
       qc.invalidateQueries({ queryKey: keys.tasks(ws, projectId) });
     },
+  });
+}
+
+// ---------------------------------------------------------------- comments & activity
+
+export function useComments(ws, taskId) {
+  return useQuery({
+    queryKey: keys.comments(ws, taskId),
+    queryFn: () => get(`/workspaces/${ws}/tasks/${taskId}/comments`).then((d) => d.comments),
+    enabled: Boolean(ws && taskId),
+  });
+}
+
+export function useActivity(ws, taskId) {
+  return useQuery({
+    queryKey: keys.activity(ws, taskId),
+    queryFn: () => get(`/workspaces/${ws}/tasks/${taskId}/activity`).then((d) => d.activity),
+    enabled: Boolean(ws && taskId),
+  });
+}
+
+function invalidateComments(qc, ws, taskId) {
+  qc.invalidateQueries({ queryKey: keys.comments(ws, taskId) });
+  qc.invalidateQueries({ queryKey: ['tasks', ws] }); // comment counts on cards
+}
+
+export function useAddComment(ws, taskId) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body) =>
+      post(`/workspaces/${ws}/tasks/${taskId}/comments`, { body }).then((d) => d.comment),
+    onSuccess: (comment) => {
+      qc.setQueryData(keys.comments(ws, taskId), (old) => (old ? [...old, comment] : [comment]));
+      invalidateComments(qc, ws, taskId);
+    },
+    onError,
+  });
+}
+
+export function useEditComment(ws, taskId) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }) =>
+      patch(`/workspaces/${ws}/comments/${id}`, { body }).then((d) => d.comment),
+    onSuccess: () => invalidateComments(qc, ws, taskId),
+    onError,
+  });
+}
+
+export function useDeleteComment(ws, taskId) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => del(`/workspaces/${ws}/comments/${id}`),
+    onSuccess: () => invalidateComments(qc, ws, taskId),
+    onError,
+  });
+}
+
+// ---------------------------------------------------------------- inbox
+
+export function useNotifications(ws) {
+  return useQuery({
+    queryKey: keys.notifications(ws),
+    queryFn: () => get(`/me/notifications?workspaceId=${ws}&limit=50`),
+    enabled: Boolean(ws),
+  });
+}
+
+export function useMarkRead(ws) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => post('/me/notifications/read', { ...body, workspaceId: ws }),
+    onMutate: ({ ids, all }) => {
+      const now = new Date().toISOString();
+      qc.setQueryData(keys.notifications(ws), (old) => {
+        if (!old) return old;
+        const hit = (n) => all || ids?.includes(n.id);
+        const notifications = old.notifications.map((n) =>
+          hit(n) && !n.readAt ? { ...n, readAt: now } : n,
+        );
+        return {
+          ...old,
+          notifications,
+          unreadCount: notifications.filter((n) => !n.readAt).length,
+        };
+      });
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.notifications(ws) }),
   });
 }

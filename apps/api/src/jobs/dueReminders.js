@@ -23,7 +23,12 @@ export function groupReminders(tasks) {
         userId,
         title: 'Due today',
         body: `${t.key}: ${t.title}`,
-        data: { type: 'task', taskId: String(t._id), workspaceId: String(t.workspace) },
+        data: {
+          type: 'task',
+          taskId: String(t._id),
+          projectId: String(t.project),
+          workspaceId: String(t.workspace),
+        },
       };
     }
     return {
@@ -53,7 +58,7 @@ export async function runDueReminders(now = new Date()) {
     completedAt: null,
     'assignees.0': { $exists: true },
     $or: [{ dueReminderAt: null }, { dueReminderAt: { $lt: dayStart } }],
-  }).select('key title workspace assignees');
+  }).select('key title workspace project assignees');
   if (!tasks.length) return 0;
 
   // Mark first, so a crash or a second instance doesn't send twice.
