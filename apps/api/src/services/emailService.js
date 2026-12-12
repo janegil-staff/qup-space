@@ -90,3 +90,63 @@ export function sendInviteEmail({ email, role, workspace, inviter, token }) {
     ),
   });
 }
+
+export function sendEmailChangeEmail(user, newEmail, token) {
+  const url = `${env.WEB_URL}/confirm-email?token=${encodeURIComponent(token)}`;
+  return sendEmail({
+    to: newEmail,
+    subject: 'Confirm your new email for Qup Space',
+    text: `Hi ${user.name},\n\nConfirm that you want to use this address for Qup Space:\n${url}\n\nThe link is valid for 24 hours. If you didn't ask for this, ignore this email.`,
+    html: layout(
+      'Confirm your new email',
+      `Hi ${escapeHtml(user.name)}, confirm that you want to use <strong>${escapeHtml(newEmail)}</strong> for Qup Space. The link is valid for 24 hours. If you didn't ask for this, you can ignore this email.`,
+      'Confirm email',
+      url,
+    ),
+  });
+}
+
+/** Sent to the old address when someone asks to change it, in case it wasn't the owner. */
+export function sendEmailChangeNotice(user, newEmail) {
+  const url = `${env.WEB_URL}/forgot-password`;
+  return sendEmail({
+    to: user.email,
+    subject: 'Your Qup Space email is being changed',
+    text: `Hi ${user.name},\n\nSomeone asked to change the email on your Qup Space account to ${newEmail}. The change happens when the new address is confirmed.\n\nIf this wasn't you, reset your password now:\n${url}`,
+    html: layout(
+      'Your email is being changed',
+      `Hi ${escapeHtml(user.name)}, someone asked to change the email on your Qup Space account to <strong>${escapeHtml(newEmail)}</strong>. The change happens when the new address is confirmed. If this wasn't you, reset your password now.`,
+      'Reset password',
+      url,
+    ),
+  });
+}
+
+export function sendPasswordChangedEmail(user) {
+  const url = `${env.WEB_URL}/forgot-password`;
+  return sendEmail({
+    to: user.email,
+    subject: 'Your Qup Space password was changed',
+    text: `Hi ${user.name},\n\nYour password was just changed, and your other devices were logged out.\n\nIf this wasn't you, reset your password now:\n${url}`,
+    html: layout(
+      'Your password was changed',
+      `Hi ${escapeHtml(user.name)}, your password was just changed, and your other devices were logged out. If this wasn't you, reset your password now.`,
+      'Reset password',
+      url,
+    ),
+  });
+}
+
+export function sendAccountDeletedEmail({ name, email }) {
+  return sendEmail({
+    to: email,
+    subject: 'Your Qup Space account was deleted',
+    text: `Hi ${name},\n\nYour Qup Space account and personal data have been deleted. Thanks for trying Qup Space.\n\nYou're always welcome back:\n${env.WEB_URL}`,
+    html: layout(
+      'Your account was deleted',
+      `Hi ${escapeHtml(name)}, your Qup Space account and personal data have been deleted. Thanks for trying Qup Space, and you're always welcome back.`,
+      'Visit Qup Space',
+      env.WEB_URL,
+    ),
+  });
+}

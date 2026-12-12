@@ -93,6 +93,11 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <ul>
         <li>Your account and content: until you delete them or ask us to.</li>
+        <li>
+          When you delete your account, your name, email, password, inbox and devices are removed
+          right away. Comments and task history you added to shared workspaces stay, shown as
+          “Deleted user”.
+        </li>
         <li>Inbox notifications: deleted automatically after 90 days.</li>
         <li>Login sessions: expire after 30 days without use.</li>
         <li>Server logs: kept for a short period for security, then deleted.</li>
@@ -100,8 +105,10 @@ export default function PrivacyPage() {
       <h2>Your rights</h2>
       <p>
         You can ask for a copy of your data, have it corrected or deleted, ask us to limit how we
-        use it, or object to it, and you can take your data with you. Email {mail} and we will reply
-        within 30 days. To delete your account, email us from the address you signed up with.
+        use it, or object to it, and you can take your data with you. Most of this you can do
+        yourself under <strong>Account</strong> in the app: change your name and email, download
+        your data, or delete your account. For anything else, email {mail} and we will reply within
+        30 days.
       </p>
       <p>
         If you think we handle your data wrongly, you can complain to the Norwegian Data Protection

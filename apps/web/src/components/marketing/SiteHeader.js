@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { Logo } from '@/components/ui/Logo';
 import { useAuth } from '@/lib/auth';
 
@@ -19,6 +20,15 @@ export function SiteHeader({ dark = false }) {
   const { status } = useAuth();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  // Shown once after an account is deleted (the app sends you to /?deleted=1).
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('deleted') !== '1') return;
+    toast.success('Your account was deleted. Sorry to see you go.');
+    url.searchParams.delete('deleted');
+    window.history.replaceState(null, '', url.pathname + url.hash);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

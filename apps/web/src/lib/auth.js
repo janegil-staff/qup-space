@@ -3,7 +3,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { onSessionEnd, post, refreshSession, setAccessToken } from './api';
+import { get, onSessionEnd, post, refreshSession, setAccessToken } from './api';
 import { closeSocket } from './socket';
 
 const AuthContext = createContext(null);
@@ -66,11 +66,35 @@ export function AuthProvider({ children }) {
     }
   }, [queryClient]);
 
+  /** Ends every session, this one included. */
+  const logoutEverywhere = useCallback(async () => {
+    await post('/auth/logout-all');
+    closeSocket();
+    setAccessToken(null);
+    queryClient.clear();
+    setState({ status: 'anonymous', user: null });
+  }, [queryClient]);
+
   const setUser = useCallback((user) => setState((s) => ({ ...s, user })), []);
 
+  const reloadUser = useCallback(async () => {
+    const data = await get('/auth/me');
+    setUser(data.user);
+    return data.user;
+  }, [setUser]);
+
   const value = useMemo(
-    () => ({ ...state, login, register, logout, setUser }),
-    [state, login, register, logout, setUser],
+    () => ({
+      ...state,
+      login,
+      register,
+      logout,
+      logoutEverywhere,
+      setUser,
+      reloadUser,
+      applySession: startSession,
+    }),
+    [state, login, register, logout, logoutEverywhere, setUser, reloadUser, startSession],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

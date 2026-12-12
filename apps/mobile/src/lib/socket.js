@@ -1,6 +1,6 @@
 // apps/mobile/src/lib/socket.js
 import { io } from 'socket.io-client';
-import { API_URL, getAccessToken, refreshSession, setSocketId } from './api';
+import { API_URL, endSession, getAccessToken, refreshSession, setSocketId } from './api';
 
 let socket = null;
 let authRetries = 0;
@@ -18,6 +18,9 @@ export function getSocket() {
     setSocketId(socket.id);
   });
   socket.on('disconnect', () => setSocketId(null));
+  // "Log out everywhere", a password change on another device, or account deletion.
+  socket.on('session:ended', () => endSession());
+  socket.on('account:deleted', () => endSession());
   socket.on('connect_error', async (err) => {
     if (err.message !== 'unauthorized' || authRetries >= 2) return;
     authRetries += 1;

@@ -4,14 +4,14 @@ import mongoose from 'mongoose';
 import { Membership } from '../models/Membership.js';
 import { Project } from '../models/Project.js';
 import { User } from '../models/User.js';
-import { verifyAccessToken } from '../services/tokenService.js';
+import { readAccessToken } from '../services/tokenService.js';
 
 export const defaultAccess = {
   /** Returns the public user for a valid access token, or throws. */
   async authenticate(token) {
-    const userId = verifyAccessToken(token);
-    const user = await User.findById(userId).select('name avatarUrl');
-    if (!user) throw new Error('user not found');
+    const { userId, issuedAt } = readAccessToken(token);
+    const user = await User.findById(userId).select('name avatarUrl tokensValidAfter deletedAt');
+    if (!user || !user.acceptsTokenIssuedAt(issuedAt)) throw new Error('session ended');
     return { id: user.id, name: user.name, avatarUrl: user.avatarUrl ?? null };
   },
 

@@ -52,6 +52,12 @@ async function parse(res) {
   return body;
 }
 
+/** Forget the access token and tell the app the session is over (e.g. ended on another device). */
+export function endSession() {
+  accessToken = null;
+  listeners.forEach((fn) => fn(null));
+}
+
 /** Exchange the refresh cookie for a new access token. Concurrent callers share one request. */
 export function refreshSession() {
   refreshing ??= fetch(`${API_URL}/auth/refresh`, { method: 'POST', credentials: 'include' })
@@ -84,8 +90,7 @@ export async function api(path, { method = 'GET', body, retry = true } = {}) {
     try {
       await refreshSession();
     } catch {
-      accessToken = null;
-      listeners.forEach((fn) => fn(null));
+      endSession();
       throw new ApiError(401, 'SESSION_EXPIRED', 'Your session has expired. Please log in again.');
     }
     return api(path, { method, body, retry: false });

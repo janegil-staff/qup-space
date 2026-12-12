@@ -1,4 +1,5 @@
 // packages/shared/src/index.js
+export * from './account.js';
 export * from './auth.js';
 export * from './comments.js';
 export * from './notifications.js';

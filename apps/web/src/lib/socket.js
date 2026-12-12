@@ -2,7 +2,7 @@
 'use client';
 
 import { io } from 'socket.io-client';
-import { API_URL, getAccessToken, refreshSession, setSocketId } from './api';
+import { API_URL, endSession, getAccessToken, refreshSession, setSocketId } from './api';
 
 let socket = null;
 let authRetries = 0;
@@ -24,6 +24,10 @@ export function getSocket() {
     setSocketId(socket.id);
   });
   socket.on('disconnect', () => setSocketId(null));
+
+  // "Log out everywhere", a password change elsewhere or account deletion ended this session.
+  socket.on('session:ended', endSession);
+  socket.on('account:deleted', endSession);
 
   // An expired access token is rejected by the server: refresh once and reconnect.
   socket.on('connect_error', async (err) => {

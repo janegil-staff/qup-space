@@ -21,6 +21,20 @@ const userSchema = new mongoose.Schema(
 
     lastLoginAt: { type: Date, default: null },
 
+    /** A new address waiting for confirmation from that inbox. */
+    pendingEmail: { type: String, default: null, lowercase: true, trim: true },
+    emailChangeTokenHash: { type: String, select: false, index: true, sparse: true },
+    emailChangeExpires: { type: Date, select: false },
+
+    /**
+     * Access tokens issued before this moment are rejected. Set on "log out everywhere",
+     * password changes and account deletion, so open sessions end within seconds.
+     */
+    tokensValidAfter: { type: Date, default: null },
+
+    /** Set when the account is deleted. The document stays as an anonymous "Deleted user". */
+    deletedAt: { type: Date, default: null },
+
     /** Which push notifications the user wants (all on by default). */
     notificationSettings: {
       assigned: { type: Boolean, default: true },
@@ -42,6 +56,9 @@ const userSchema = new mongoose.Schema(
         delete ret.passwordResetTokenHash;
         delete ret.passwordResetExpires;
         delete ret.passwordChangedAt;
+        delete ret.emailChangeTokenHash;
+        delete ret.emailChangeExpires;
+        delete ret.tokensValidAfter;
         ret.emailVerified = Boolean(ret.emailVerifiedAt);
         return ret;
       },
@@ -56,6 +73,18 @@ userSchema.methods.setPassword = async function setPassword(password) {
 
 userSchema.methods.checkPassword = function checkPassword(password) {
   return bcrypt.compare(password, this.passwordHash);
+};
+
+/** Whether an access token issued at `issuedAtMs` may still be used. */
+userSchema.methods.acceptsTokenIssuedAt = function acceptsTokenIssuedAt(issuedAtMs) {
+  if (this.deletedAt) return false;
+  return !this.tokensValidAfter || issuedAtMs >= this.tokensValidAfter.getTime();
+};
+
+/** End every session: refresh tokens are revoked separately, this stops access tokens. */
+userSchema.methods.invalidateAccessTokens = function invalidateAccessTokens() {
+  // JWT `iat` has whole seconds, so round down: a token issued right after this still works.
+  this.tokensValidAfter = new Date(Math.floor(Date.now() / 1000) * 1000);
 };
 
 // Used to keep login timing the same when the email doesn't exist.

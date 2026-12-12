@@ -2,11 +2,41 @@
 import { NOTIFICATION_KINDS, createWorkspaceSchema } from '@qup-space/shared';
 import Constants from 'expo-constants';
 import { useFocusEffect } from 'expo-router';
-import { Bell, Check, LogOut, Plus } from 'lucide-react-native';
+import {
+  Bell,
+  Check,
+  ChevronRight,
+  Download,
+  FileText,
+  KeyRound,
+  LogOut,
+  Mail,
+  MonitorSmartphone,
+  Plus,
+  Shield,
+  Trash2,
+  UserRound,
+} from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
+import {
+  DeleteAccountSheet,
+  EmailSheet,
+  NameSheet,
+  PasswordSheet,
+} from '../../../src/components/AccountSheets';
 import { LargeHeader } from '../../../src/components/Header';
 import { Avatar, Button, FormError, Sheet, TextField } from '../../../src/components/ui';
+import { WEB_URL, del } from '../../../src/lib/api';
 import { useAuth } from '../../../src/lib/auth';
 import { openSystemSettings, pushPermission, registerForPush } from '../../../src/lib/push';
 import {
@@ -37,6 +67,102 @@ function NewWorkspaceSheet({ visible, onClose, onCreated }) {
         <Button title="Create workspace" onPress={onSubmit} loading={submitting} />
       </View>
     </Sheet>
+  );
+}
+
+/** One tappable settings row: icon, label, optional value on the right. */
+function Row({ icon: Icon, label, value, onPress, danger, first, tint = colors.brand }) {
+  const color = danger ? colors.red : tint;
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [s.wsRow, !first && s.divider, pressed && { opacity: 0.7 }]}
+    >
+      <View style={[s.wsBadge, { backgroundColor: danger ? colors.redSoft : colors.brandSoft }]}>
+        <Icon size={18} color={color} />
+      </View>
+      <Text style={[text.body, { flex: 1, fontWeight: '600' }, danger && { color: colors.red }]}>
+        {label}
+      </Text>
+      {value ? (
+        <Text style={[text.small, { maxWidth: '50%' }]} numberOfLines={1}>
+          {value}
+        </Text>
+      ) : null}
+      {!danger && <ChevronRight size={18} color={colors.muted} />}
+    </Pressable>
+  );
+}
+
+function AccountRows({ workspaceId, open }) {
+  const { user, setUser, logoutEverywhere } = useAuth();
+
+  const cancelEmailChange = () =>
+    Alert.alert('Cancel email change?', `${user.pendingEmail} will not be used.`, [
+      { text: 'Keep waiting', style: 'cancel' },
+      {
+        text: 'Cancel change',
+        style: 'destructive',
+        onPress: () => del('/me/email').then((d) => setUser(d.user)),
+      },
+    ]);
+
+  const confirmLogoutEverywhere = () =>
+    Alert.alert(
+      'Log out everywhere?',
+      'You will be logged out on every phone and browser, including this one.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Log out everywhere',
+          style: 'destructive',
+          onPress: () =>
+            logoutEverywhere().catch((e) => Alert.alert('Something went wrong', e.message)),
+        },
+      ],
+    );
+
+  return (
+    <>
+      <Text style={s.section}>Your account</Text>
+      <View style={s.card}>
+        <Row first icon={UserRound} label="Name" value={user.name} onPress={() => open('name')} />
+        <Row icon={Mail} label="Email" value={user.email} onPress={() => open('email')} />
+        {user.pendingEmail && (
+          <Pressable onPress={cancelEmailChange} style={[s.pending, s.divider]}>
+            <Text style={[text.small, { color: colors.amber }]}>
+              Waiting for you to confirm {user.pendingEmail}. Tap to cancel.
+            </Text>
+          </Pressable>
+        )}
+        <Row icon={KeyRound} label="Password" onPress={() => open('password')} />
+        <Row
+          icon={MonitorSmartphone}
+          label="Log out everywhere"
+          onPress={confirmLogoutEverywhere}
+        />
+      </View>
+
+      <Text style={s.section}>Privacy</Text>
+      <View style={s.card}>
+        <Row
+          first
+          icon={Download}
+          label="Download my data"
+          onPress={() => Linking.openURL(`${WEB_URL}/w/${workspaceId}/account`)}
+        />
+        <Row
+          icon={Shield}
+          label="Privacy policy"
+          onPress={() => Linking.openURL(`${WEB_URL}/privacy`)}
+        />
+        <Row
+          icon={FileText}
+          label="Terms of service"
+          onPress={() => Linking.openURL(`${WEB_URL}/terms`)}
+        />
+      </View>
+    </>
   );
 }
 
@@ -122,6 +248,8 @@ export default function Account() {
   const { user, logout } = useAuth();
   const { workspaces, workspaceId, setWorkspaceId } = useCurrentWorkspace();
   const [creating, setCreating] = useState(false);
+  const [sheet, setSheet] = useState(null);
+  const close = useCallback(() => setSheet(null), []);
 
   const confirmLogout = () =>
     Alert.alert('Log out?', 'You can log in again any time.', [
@@ -174,15 +302,25 @@ export default function Account() {
         </Pressable>
       </View>
 
+      <AccountRows workspaceId={workspaceId} open={setSheet} />
+
       <Notifications />
 
-      <View style={{ paddingHorizontal: 16, marginTop: 28 }}>
-        <Button title="Log out" variant="danger" icon={LogOut} onPress={confirmLogout} />
+      <View style={[s.card, { marginTop: 28 }]}>
+        <Row first danger icon={Trash2} label="Delete account" onPress={() => setSheet('delete')} />
+      </View>
+
+      <View style={{ paddingHorizontal: 16, marginTop: 16 }}>
+        <Button title="Log out" variant="secondary" icon={LogOut} onPress={confirmLogout} />
         <Text style={[text.tiny, { textAlign: 'center', marginTop: 16 }]}>
           Qup Space {Constants.expoConfig?.version ?? ''}
         </Text>
       </View>
 
+      <NameSheet visible={sheet === 'name'} onClose={close} />
+      <EmailSheet visible={sheet === 'email'} onClose={close} />
+      <PasswordSheet visible={sheet === 'password'} onClose={close} />
+      <DeleteAccountSheet visible={sheet === 'delete'} onClose={close} />
       <NewWorkspaceSheet
         visible={creating}
         onClose={() => setCreating(false)}
@@ -206,6 +344,7 @@ const s = StyleSheet.create({
     marginBottom: 8,
   },
   wsRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  pending: { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.amberSoft },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   wsBadge: {
     width: 36,

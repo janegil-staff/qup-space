@@ -17,9 +17,14 @@ export function signAccessToken(user) {
 
 /** Returns the user id, or throws 401. */
 export function verifyAccessToken(token) {
+  return readAccessToken(token).userId;
+}
+
+/** Returns `{ userId, issuedAt }` (issuedAt in ms), or throws 401. */
+export function readAccessToken(token) {
   try {
     const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, { issuer: ISSUER });
-    return payload.sub;
+    return { userId: payload.sub, issuedAt: payload.iat * 1000 };
   } catch (err) {
     const expired = err?.name === 'TokenExpiredError';
     throw AppError.unauthorized(

@@ -4,6 +4,11 @@
 import { getItem, removeItem, setItem } from './storage';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+/** The website, for the privacy policy, terms and data export. */
+export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL || 'https://qupspace.com').replace(
+  /\/$/,
+  '',
+);
 const REFRESH_KEY = 'qs.refreshToken';
 
 export class ApiError extends Error {
@@ -58,6 +63,12 @@ export async function saveSession(data) {
   if (data.refreshToken) await setItem(REFRESH_KEY, data.refreshToken);
 }
 
+/** Forget the session locally and tell the app (e.g. it was ended on another device). */
+export async function endSession() {
+  await clearSession();
+  listeners.forEach((fn) => fn());
+}
+
 export async function clearSession() {
   accessToken = null;
   await removeItem(REFRESH_KEY);
@@ -105,8 +116,7 @@ export async function api(path, { method = 'GET', body, retry = true } = {}) {
     try {
       await refreshSession();
     } catch {
-      await clearSession();
-      listeners.forEach((fn) => fn());
+      await endSession();
       throw new ApiError(401, 'SESSION_EXPIRED', 'Your session has expired. Please log in again.');
     }
     return api(path, { method, body, retry: false });

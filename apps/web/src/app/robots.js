@@ -7,7 +7,7 @@ export default function robots() {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/app', '/w/', '/invite', '/verify-email', '/reset-password'],
+      disallow: ['/app', '/w/', '/invite', '/verify-email', '/confirm-email', '/reset-password'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

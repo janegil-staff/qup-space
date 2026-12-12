@@ -2,7 +2,7 @@
 'use client';
 
 import clsx from 'clsx';
-import { Bell, Check, ChevronsUpDown, Home, LogOut, Plus, Users } from 'lucide-react';
+import { Bell, Check, ChevronsUpDown, Home, LogOut, Plus, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -100,6 +100,7 @@ function NavLink({ href, icon: Icon, active, children, badge }) {
 
 export function Sidebar({ workspaceId, onNavigate }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
   const { data: workspace } = useWorkspace(workspaceId);
   const { data: projects = [] } = useProjects(workspaceId);
@@ -207,6 +208,16 @@ export function Sidebar({ workspaceId, onNavigate }) {
             </button>
           )}
         >
+          <MenuItem
+            dark
+            icon={UserRound}
+            onClick={() => {
+              router.push(`${base}/account`);
+              onNavigate?.();
+            }}
+          >
+            Account settings
+          </MenuItem>
           <MenuItem dark icon={LogOut} onClick={logout}>
             Log out
           </MenuItem>

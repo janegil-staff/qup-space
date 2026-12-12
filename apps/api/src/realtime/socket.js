@@ -151,6 +151,20 @@ export async function removeUserFromWorkspace(userId, workspaceId) {
   }
 }
 
+/**
+ * Disconnect every socket of one user (log out everywhere, password change, deletion).
+ * The client gets `reason` as an event first, so it knows to end the session.
+ */
+export async function disconnectUser(userId, reason = 'session:ended', exceptSocketId = null) {
+  if (!io) return;
+  const sockets = await io.in(rooms.user(String(userId))).fetchSockets();
+  for (const s of sockets) {
+    if (s.id === exceptSocketId) continue;
+    s.emit(reason, {});
+    s.disconnect(true);
+  }
+}
+
 export async function closeRealtime() {
   if (!io) return;
   await io.close();

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   clearSession,
+  get,
   hasStoredSession,
   onSessionEnd,
   post,
@@ -69,9 +70,44 @@ export function AuthProvider({ children }) {
     setState({ status: 'anonymous', user: null });
   }, [qc]);
 
+  /** Ends every session, this phone included. */
+  const logoutEverywhere = useCallback(async () => {
+    await post('/auth/logout-all');
+    closeSocket();
+    await clearSession();
+    qc.clear();
+    setState({ status: 'anonymous', user: null });
+  }, [qc]);
+
+  /** After the account is deleted: the server already removed devices and sessions. */
+  const forget = useCallback(async () => {
+    closeSocket();
+    await clearSession();
+    qc.clear();
+    setState({ status: 'anonymous', user: null });
+  }, [qc]);
+
+  const setUser = useCallback((user) => setState((s) => ({ ...s, user })), []);
+
+  const reloadUser = useCallback(async () => {
+    const data = await get('/auth/me');
+    setUser(data.user);
+    return data.user;
+  }, [setUser]);
+
   const value = useMemo(
-    () => ({ ...state, login, register, logout }),
-    [state, login, register, logout],
+    () => ({
+      ...state,
+      login,
+      register,
+      logout,
+      logoutEverywhere,
+      forget,
+      setUser,
+      reloadUser,
+      applySession: start,
+    }),
+    [state, login, register, logout, logoutEverywhere, forget, setUser, reloadUser, start],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,60 +1,28 @@
 // apps/api/src/controllers/authController.js
-import { env } from '../config/env.js';
 import { User } from '../models/User.js';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../services/emailService.js';
 import { createWorkspace, personalWorkspaceName } from '../services/workspaceService.js';
 import {
+  REFRESH_COOKIE,
+  clearRefreshCookie,
+  endAllSessions,
+  readRefreshToken,
+  requestMeta,
+  sendSession,
+} from '../services/session.js';
+import {
   issueRefreshToken,
-  refreshTokenMaxAgeMs,
-  revokeAllForUser,
   revokeRefreshToken,
   rotateRefreshToken,
-  signAccessToken,
 } from '../services/tokenService.js';
 import { AppError } from '../utils/AppError.js';
 import { randomToken, sha256 } from '../utils/crypto.js';
 
-export const REFRESH_COOKIE = 'qs_refresh';
+export { REFRESH_COOKIE };
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const RESET_TTL_MS = 60 * 60 * 1000;
 
 // ---------------------------------------------------------------- helpers
-
-/** The mobile app sends `X-Client: mobile` and keeps the refresh token in SecureStore. */
-function isMobile(req) {
-  return req.get('x-client') === 'mobile';
-}
-
-function requestMeta(req) {
-  return { userAgent: req.get('user-agent') || '', ip: req.ip || '' };
-}
-
-function cookieOptions() {
-  return {
-    httpOnly: true,
-    secure: env.isProduction || env.COOKIE_SAMESITE === 'none',
-    sameSite: env.COOKIE_SAMESITE,
-    path: '/api/v1/auth',
-  };
-}
-
-/** Web gets the refresh token as an httpOnly cookie; mobile gets it in the body. */
-function sendSession(req, res, user, refreshToken, status = 200) {
-  const body = { user, accessToken: signAccessToken(user) };
-  if (isMobile(req)) {
-    body.refreshToken = refreshToken;
-  } else {
-    res.cookie(REFRESH_COOKIE, refreshToken, {
-      ...cookieOptions(),
-      maxAge: refreshTokenMaxAgeMs(),
-    });
-  }
-  res.status(status).json(body);
-}
-
-function readRefreshToken(req) {
-  return req.body?.refreshToken || req.cookies?.[REFRESH_COOKIE] || null;
-}
 
 async function createVerification(user) {
   const token = randomToken();
@@ -107,23 +75,26 @@ export async function refresh(req, res) {
       requestMeta(req),
     );
     const user = await User.findById(userId);
-    if (!user) throw AppError.unauthorized('User no longer exists', 'INVALID_REFRESH_TOKEN');
+    if (!user || user.deletedAt) {
+      throw AppError.unauthorized('User no longer exists', 'INVALID_REFRESH_TOKEN');
+    }
     sendSession(req, res, user, refreshToken);
   } catch (err) {
-    res.clearCookie(REFRESH_COOKIE, cookieOptions());
+    clearRefreshCookie(res);
     throw err;
   }
 }
 
 export async function logout(req, res) {
   await revokeRefreshToken(readRefreshToken(req));
-  res.clearCookie(REFRESH_COOKIE, cookieOptions());
+  clearRefreshCookie(res);
   res.status(204).end();
 }
 
+/** End every session on every device, including this one. */
 export async function logoutAll(req, res) {
-  await revokeAllForUser(req.user._id);
-  res.clearCookie(REFRESH_COOKIE, cookieOptions());
+  await endAllSessions(req.user);
+  clearRefreshCookie(res);
   res.status(204).end();
 }
 
@@ -181,9 +152,7 @@ export async function resetPassword(req, res) {
   user.passwordResetExpires = undefined;
   // Clicking the emailed link proves the user owns the address.
   user.emailVerifiedAt ??= new Date();
-  await user.save();
-
   // Sign out every device after a password reset.
-  await revokeAllForUser(user._id);
+  await endAllSessions(user);
   res.json({ message: 'Password updated. Please log in with your new password.' });
 }

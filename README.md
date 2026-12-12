@@ -64,6 +64,7 @@ Base URL: `/api/v1/auth`
 | POST   | `/resend-verification` | Bearer        | –                       | new verification email                      |
 | POST   | `/forgot-password`     | –             | `email`                 | always `200` (doesn't reveal accounts)      |
 | POST   | `/reset-password`      | –             | `token, password`       | password changed, all devices signed out    |
+| POST   | `/confirm-email`       | –             | `token`                 | `{ email }`, the new address is now in use  |
 
 **Tokens**
 
@@ -73,6 +74,33 @@ Base URL: `/api/v1/auth`
   - **Web** gets it as an `httpOnly` cookie (`qs_refresh`, path `/api/v1/auth`) and sends requests with `credentials: 'include'`.
   - **Mobile** sends `X-Client: mobile`, gets `refreshToken` in the JSON body, keeps it in SecureStore
     and sends it back in the body of `/refresh` and `/logout`.
+
+**Ending sessions.** "Log out everywhere", a password change or reset and account deletion
+revoke every refresh token, forget push devices and set `tokensValidAfter` on the user, so
+access tokens issued before that moment get `401 SESSION_ENDED` at once instead of living out
+their 15 minutes. Open sockets get `session:ended` (or `account:deleted`) and are closed.
+
+## Account API
+
+Base URL: `/api/v1/me`, all with `Authorization: Bearer`.
+
+| Method | Path             | Body                           | Result                                             |
+| ------ | ---------------- | ------------------------------ | -------------------------------------------------- |
+| PATCH  | `/`              | `name`                         | `{ user }`                                         |
+| POST   | `/password`      | `currentPassword, newPassword` | new session for this device, all others logged out |
+| POST   | `/email`         | `email, password`              | `{ user }` with `pendingEmail`; link sent to it    |
+| DELETE | `/email`         | –                              | `{ user }`, pending change cancelled               |
+| GET    | `/export`        | –                              | JSON download of everything stored about you       |
+| GET    | `/deletion-plan` | –                              | what happens to each workspace you own             |
+| POST   | `/delete`        | `password`                     | `204`, account deleted                             |
+
+A wrong password gives `400 WRONG_PASSWORD` (not 401, so clients don't try to refresh).
+
+**Deleting an account** hands each workspace you own to its longest-serving admin, then
+member. Workspaces with nobody else (or only guests) are deleted with everything in them. The
+user document stays as an anonymous "Deleted user" (name, email and password replaced), so
+comments and task history still make sense. Memberships, assignments, invites, sessions, push
+devices and the inbox are removed, and a goodbye email goes to the old address.
 
 **Errors** always look like:
 
@@ -317,5 +345,5 @@ builds with EAS. CI runs in GitHub Actions (`.github/workflows/ci.yml`).
 5. ✅ Expo mobile app with push notifications
 6. ✅ Comments, activity history and inbox
 7. ✅ Landing page, privacy and terms, production deployment (free beta)
-8. Account settings and account deletion (required by the App Store)
+8. ✅ Account settings: name, email, password, log out everywhere, data export, account deletion
 9. Paid plans with Stripe, when there are users who want more

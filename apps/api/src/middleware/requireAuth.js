@@ -1,6 +1,6 @@
 // apps/api/src/middleware/requireAuth.js
 import { User } from '../models/User.js';
-import { verifyAccessToken } from '../services/tokenService.js';
+import { readAccessToken } from '../services/tokenService.js';
 import { AppError } from '../utils/AppError.js';
 
 /** Requires `Authorization: Bearer <accessToken>`. Sets `req.user`. */
@@ -11,9 +11,11 @@ export async function requireAuth(req, _res, next) {
     throw AppError.unauthorized('Missing access token', 'NO_TOKEN');
   }
 
-  const userId = verifyAccessToken(token);
+  const { userId, issuedAt } = readAccessToken(token);
   const user = await User.findById(userId);
-  if (!user) throw AppError.unauthorized('User no longer exists', 'INVALID_TOKEN');
+  if (!user || !user.acceptsTokenIssuedAt(issuedAt)) {
+    throw AppError.unauthorized('This session has ended; please log in again', 'SESSION_ENDED');
+  }
 
   req.user = user;
   next();

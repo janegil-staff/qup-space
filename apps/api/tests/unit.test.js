@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
+import { User } from '../src/models/User.js';
 import { env, productionWarnings } from '../src/config/env.js';
 import { ORDER_STEP, orderBetween } from '../src/services/ordering.js';
 import { suggestKey } from '../src/services/projectService.js';
@@ -179,5 +180,39 @@ describe('productionWarnings', () => {
       COOKIE_SAMESITE: 'none',
     });
     expect(warnings).toHaveLength(5);
+  });
+});
+
+describe('session cut-off', () => {
+  it('accepts every token until sessions are ended', () => {
+    const user = new User({ name: 'Kari', email: 'kari@example.com', passwordHash: 'x' });
+    expect(user.acceptsTokenIssuedAt(Date.now() - 3_600_000)).toBe(true);
+  });
+
+  it('rejects older tokens but keeps one issued in the same second', () => {
+    const user = new User({ name: 'Kari', email: 'kari@example.com', passwordHash: 'x' });
+    user.invalidateAccessTokens();
+    const cut = user.tokensValidAfter.getTime();
+    expect(cut % 1000).toBe(0);
+    expect(user.acceptsTokenIssuedAt(cut - 1000)).toBe(false);
+    expect(user.acceptsTokenIssuedAt(cut)).toBe(true);
+    // jsonwebtoken writes `iat` in whole seconds, so a token signed right now passes.
+    expect(user.acceptsTokenIssuedAt(Math.floor(Date.now() / 1000) * 1000)).toBe(true);
+  });
+
+  it('rejects everything for a deleted account', () => {
+    const user = new User({ name: 'Kari', email: 'kari@example.com', passwordHash: 'x' });
+    user.deletedAt = new Date();
+    expect(user.acceptsTokenIssuedAt(Date.now())).toBe(false);
+  });
+
+  it('hides the cut-off and email-change secrets from JSON', () => {
+    const user = new User({ name: 'Kari', email: 'kari@example.com', passwordHash: 'x' });
+    user.invalidateAccessTokens();
+    user.emailChangeTokenHash = 'secret';
+    const json = user.toJSON();
+    expect(json).not.toHaveProperty('tokensValidAfter');
+    expect(json).not.toHaveProperty('emailChangeTokenHash');
+    expect(json.pendingEmail).toBeNull();
   });
 });
