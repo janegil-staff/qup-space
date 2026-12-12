@@ -1,0 +1,58 @@
+// apps/api/src/routes/workspaceRoutes.js
+import {
+  createWorkspaceSchema,
+  inviteMemberSchema,
+  transferOwnershipSchema,
+  updateMemberRoleSchema,
+  updateWorkspaceSchema,
+} from '@qup-space/shared';
+import { Router } from 'express';
+import * as invites from '../controllers/inviteController.js';
+import * as members from '../controllers/memberController.js';
+import * as workspaces from '../controllers/workspaceController.js';
+import { inviteLimiter } from '../middleware/rateLimit.js';
+import { requireAuth } from '../middleware/requireAuth.js';
+import { validate } from '../middleware/validate.js';
+import { requireWorkspace } from '../middleware/workspaceAccess.js';
+
+const router = Router();
+
+router.use(requireAuth);
+
+router.get('/', workspaces.list);
+router.post('/', validate(createWorkspaceSchema), workspaces.create);
+router.get('/:workspaceId', requireWorkspace('guest'), workspaces.get);
+router.patch(
+  '/:workspaceId',
+  requireWorkspace('admin'),
+  validate(updateWorkspaceSchema),
+  workspaces.update,
+);
+router.delete('/:workspaceId', requireWorkspace('owner'), workspaces.remove);
+router.post(
+  '/:workspaceId/transfer-ownership',
+  requireWorkspace('owner'),
+  validate(transferOwnershipSchema),
+  workspaces.transferOwnership,
+);
+
+router.get('/:workspaceId/members', requireWorkspace('guest'), members.list);
+router.patch(
+  '/:workspaceId/members/:userId',
+  requireWorkspace('admin'),
+  validate(updateMemberRoleSchema),
+  members.updateRole,
+);
+router.delete('/:workspaceId/members/:userId', requireWorkspace('guest'), members.remove);
+
+router.get('/:workspaceId/invites', requireWorkspace('admin'), invites.list);
+router.post(
+  '/:workspaceId/invites',
+  inviteLimiter,
+  requireWorkspace('admin'),
+  validate(inviteMemberSchema),
+  invites.create,
+);
+router.delete('/:workspaceId/invites/:inviteId', requireWorkspace('admin'), invites.revoke);
+
+export default router;

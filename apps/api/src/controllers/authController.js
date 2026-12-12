@@ -2,6 +2,7 @@
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../services/emailService.js';
+import { createWorkspace, personalWorkspaceName } from '../services/workspaceService.js';
 import {
   issueRefreshToken,
   refreshTokenMaxAgeMs,
@@ -76,6 +77,7 @@ export async function register(req, res) {
   await user.setPassword(password);
   user.lastLoginAt = new Date();
   await user.save();
+  await createWorkspace({ name: personalWorkspaceName(user), owner: user });
   await createVerification(user);
 
   const refreshToken = await issueRefreshToken(user._id, requestMeta(req));

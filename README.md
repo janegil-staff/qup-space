@@ -84,6 +84,41 @@ Base URL: `/api/v1/auth`
 }
 ```
 
+## Workspaces API
+
+Base URL: `/api/v1/workspaces` — all routes need `Authorization: Bearer <accessToken>`.
+Every new user gets a personal workspace ("Jan's workspace") on sign-up.
+
+| Method | Path                      | Min. role                    | Body           | Result                                               |
+| ------ | ------------------------- | ---------------------------- | -------------- | ---------------------------------------------------- |
+| GET    | `/`                       | –                            | –              | `{ workspaces: [{ …, role }] }` for the current user |
+| POST   | `/`                       | –                            | `name`         | `201 { workspace }`, you become owner                |
+| GET    | `/:id`                    | guest                        | –              | `{ workspace }` with `role` and `memberCount`        |
+| PATCH  | `/:id`                    | admin                        | `name?`        | `{ workspace }`                                      |
+| DELETE | `/:id`                    | owner                        | –              | `204`, also deletes members and invites              |
+| POST   | `/:id/transfer-ownership` | owner                        | `userId`       | new owner; you become admin                          |
+| GET    | `/:id/members`            | guest                        | –              | `{ members }` sorted by role, then name              |
+| PATCH  | `/:id/members/:userId`    | admin                        | `role`         | `{ member }`                                         |
+| DELETE | `/:id/members/:userId`    | admin (or yourself to leave) | –              | `204`                                                |
+| GET    | `/:id/invites`            | admin                        | –              | pending invites                                      |
+| POST   | `/:id/invites`            | admin                        | `email, role?` | `201 { invite }` + email with link                   |
+| DELETE | `/:id/invites/:inviteId`  | admin                        | –              | `204`, invite revoked                                |
+
+Invite links point to `WEB_URL/invite?token=…`:
+
+| Method | Path                     | Auth   | Body    | Result                                             |
+| ------ | ------------------------ | ------ | ------- | -------------------------------------------------- |
+| GET    | `/api/v1/invites/:token` | –      | –       | public preview: workspace, inviter, role, `status` |
+| POST   | `/api/v1/invites/accept` | Bearer | `token` | `{ workspace }`, you are now a member              |
+
+**Roles:** `owner` > `admin` > `member` > `guest`.
+
+- Non-members get `404` for a workspace (ids can't be probed); members with too low a role get `403`.
+- Admins manage members and guests. Only the owner can invite, promote, demote or remove admins.
+- The owner can't be removed or leave — transfer ownership or delete the workspace instead.
+- An invite can only be accepted by a user logged in with the invited email, expires after 7 days,
+  and a new invite to the same email replaces the old one.
+
 ## Deploying the API to DigitalOcean App Platform
 
 The API imports `packages/shared`, so it is deployed from the repo root:
@@ -102,7 +137,7 @@ a MongoDB Atlas `MONGODB_URI` and a long random `JWT_ACCESS_SECRET`.
 ## Roadmap
 
 1. ✅ Monorepo + auth API
-2. Workspaces, members, invites, roles
+2. ✅ Workspaces, members, invites, roles
 3. Projects + tasks API, Next.js web app with Kanban board
 4. Real-time updates with Socket.IO
 5. Expo mobile app

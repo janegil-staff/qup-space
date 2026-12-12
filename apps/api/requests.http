@@ -54,3 +54,39 @@ POST {{base}}/reset-password
 Content-Type: application/json
 
 { "token": "paste-token-here", "password": "newpass456" }
+
+### ---------------------------------------------------------------- workspaces
+@ws = http://localhost:4000/api/v1/workspaces
+@workspaceId = paste-workspace-id-here
+
+### My workspaces
+GET {{ws}}
+Authorization: Bearer {{accessToken}}
+
+### Create workspace
+POST {{ws}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "name": "Qup DA" }
+
+### Members
+GET {{ws}}/{{workspaceId}}/members
+Authorization: Bearer {{accessToken}}
+
+### Invite (link is printed in the API console)
+POST {{ws}}/{{workspaceId}}/invites
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "email": "kari@example.com", "role": "member" }
+
+### Invite preview (public)
+GET http://localhost:4000/api/v1/invites/paste-invite-token-here
+
+### Accept invite (logged in as the invited email)
+POST http://localhost:4000/api/v1/invites/accept
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "token": "paste-invite-token-here" }

@@ -21,3 +21,6 @@ export const authLimiter = limiter(15, 50);
 
 /** Emails (forgot password, resend verification): stricter. */
 export const emailLimiter = limiter(60, 5);
+
+/** Workspace invites: enough to invite a whole team, not enough to spam. */
+export const inviteLimiter = limiter(60, 50);

@@ -74,3 +74,19 @@ export function sendPasswordResetEmail(user, token) {
     ),
   });
 }
+
+export function sendInviteEmail({ email, role, workspace, inviter, token }) {
+  const url = `${env.WEB_URL}/invite?token=${encodeURIComponent(token)}`;
+  const article = role === 'admin' ? 'an' : 'a';
+  return sendEmail({
+    to: email,
+    subject: `${inviter.name} invited you to ${workspace.name} on Qup Space`,
+    text: `${inviter.name} invited you to join ${workspace.name} on Qup Space as ${article} ${role}.\n\nAccept the invite:\n${url}\n\nThe invite is valid for 7 days.`,
+    html: layout(
+      `Join ${escapeHtml(workspace.name)}`,
+      `${escapeHtml(inviter.name)} invited you to join <strong>${escapeHtml(workspace.name)}</strong> on Qup Space as ${article} ${role}. The invite is valid for 7 days.`,
+      'Accept invite',
+      url,
+    ),
+  });
+}

@@ -5,6 +5,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { signAccessToken, verifyAccessToken } from '../src/services/tokenService.js';
+import { personalWorkspaceName, slugify } from '../src/services/workspaceService.js';
 import { randomToken, sha256 } from '../src/utils/crypto.js';
 
 const app = createApp();
@@ -77,5 +78,31 @@ describe('app without database', () => {
     expect(res.headers['access-control-allow-origin']).toBe('http://localhost:3000');
     expect(res.headers['access-control-allow-credentials']).toBe('true');
     expect(res.headers['x-powered-by']).toBeUndefined();
+  });
+});
+
+describe('workspace helpers', () => {
+  it('slugifies names, including Norwegian letters', () => {
+    expect(slugify('Qup DA')).toBe('qup-da');
+    expect(slugify('Ølstue på Ærø')).toBe('olstue-pa-aero');
+    expect(slugify('Café & Co!!')).toBe('cafe-co');
+    expect(slugify('🚀🚀')).toBe('workspace');
+    expect(slugify('a'.repeat(80))).toHaveLength(40);
+  });
+
+  it('names the personal workspace after the first name', () => {
+    expect(personalWorkspaceName({ name: 'Jan Egil Staff' })).toBe("Jan's workspace");
+  });
+});
+
+describe('workspace routes without database', () => {
+  it('require login', async () => {
+    const res = await request(app).get('/api/v1/workspaces');
+    expect(res.status).toBe(401);
+  });
+
+  it('require login to accept invites', async () => {
+    const res = await request(app).post('/api/v1/invites/accept').send({ token: 'x' });
+    expect(res.status).toBe(401);
   });
 });
