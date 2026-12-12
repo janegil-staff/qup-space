@@ -15,10 +15,20 @@ export class ApiError extends Error {
 
 let accessToken = null;
 let refreshing = null;
+let socketId = null;
 const listeners = new Set();
 
 export function setAccessToken(token) {
   accessToken = token;
+}
+
+export function getAccessToken() {
+  return accessToken;
+}
+
+/** The real-time socket id, sent with requests so the API doesn't echo our own changes back. */
+export function setSocketId(id) {
+  socketId = id;
 }
 
 /** Called with `null` when the session ends (refresh failed). */
@@ -60,6 +70,7 @@ export async function api(path, { method = 'GET', body, retry = true } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  if (socketId) headers['X-Socket-Id'] = socketId;
 
   const res = await fetch(`${API_URL}${path}`, {
     method,

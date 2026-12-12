@@ -3,6 +3,7 @@ import { Membership } from '../models/Membership.js';
 import { Task } from '../models/Task.js';
 import { ORDER_STEP, orderBetween } from '../services/ordering.js';
 import { nextTaskNumber } from '../services/projectService.js';
+import { publishTask, publishTaskDeleted } from '../realtime/publish.js';
 import { AppError } from '../utils/AppError.js';
 
 const ASSIGNEE_FIELDS = 'name email avatarUrl';
@@ -157,6 +158,7 @@ export async function create(req, res) {
   await task.populate('assignees', ASSIGNEE_FIELDS);
 
   const [view] = await withCounts([task]);
+  publishTask(req, 'task:created', view);
   res.status(201).json({ task: view });
 }
 
@@ -204,6 +206,7 @@ export async function update(req, res) {
   await task.save();
   await task.populate('assignees', ASSIGNEE_FIELDS);
   const [view] = await withCounts([task]);
+  publishTask(req, 'task:updated', view);
   res.json({ task: view });
 }
 
@@ -265,11 +268,13 @@ export async function move(req, res) {
   await task.save();
   await task.populate('assignees', ASSIGNEE_FIELDS);
   const [view] = await withCounts([task]);
+  publishTask(req, 'task:updated', view);
   res.json({ task: view });
 }
 
 export async function remove(req, res) {
   await Task.deleteMany({ $or: [{ _id: req.task._id }, { parent: req.task._id }] });
+  publishTaskDeleted(req, req.task);
   res.status(204).end();
 }
 

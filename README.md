@@ -184,6 +184,36 @@ On the API, set `CORS_ORIGINS` to the web URL and `WEB_URL` to the same (used in
 Host web and API on the same site (e.g. `qupspace.com` + `api.qupspace.com`) so the refresh
 cookie works with `COOKIE_SAMESITE=lax`.
 
+## Real-time
+
+The API runs a Socket.IO server on the same port. The web app connects with the access token,
+joins the current workspace and the project you're looking at, and updates its cache when
+someone else changes something — no reloads.
+
+| Client → server  | Payload           | Notes                                       |
+| ---------------- | ----------------- | ------------------------------------------- |
+| `workspace:join` | `{ workspaceId }` | members only; leaves the previous workspace |
+| `project:join`   | `{ projectId }`   | members only; ack returns current viewers   |
+| `project:leave`  | `{ projectId }`   |                                             |
+
+| Server → client                                             | Room      | Payload                                                |
+| ----------------------------------------------------------- | --------- | ------------------------------------------------------ |
+| `task:created`, `task:updated`                              | project   | `{ task }`                                             |
+| `task:deleted`                                              | project   | `{ id, parent }`                                       |
+| `tasks:changed`                                             | workspace | `{ projectId }` (refresh counts and My tasks)          |
+| `project:created`, `project:updated`, `project:deleted`     | workspace | `{ project }` / `{ id }`                               |
+| `members:changed`, `workspace:updated`, `workspace:deleted` | workspace |                                                        |
+| `presence`                                                  | project   | `{ projectId, users }` — who is viewing right now      |
+| `workspace:removed`                                         | user      | sent when you're removed; your sockets leave its rooms |
+
+- **Auth:** `io(url, { auth: { token: accessToken } })`. Bad or expired tokens get `connect_error: unauthorized`;
+  the web app refreshes the token and reconnects.
+- **No echo:** requests carry `X-Socket-Id`, and the API skips that socket when broadcasting,
+  so your own change isn't applied twice.
+- **Missed events:** after a reconnect the web app refetches what's on screen.
+- **Scaling:** one API instance needs nothing extra. For several instances, add the
+  Socket.IO Redis adapter so events reach clients on every instance.
+
 ## Deploying the API to DigitalOcean App Platform
 
 The API imports `packages/shared`, so it is deployed from the repo root:
@@ -204,7 +234,7 @@ a MongoDB Atlas `MONGODB_URI` and a long random `JWT_ACCESS_SECRET`.
 1. ✅ Monorepo + auth API
 2. ✅ Workspaces, members, invites, roles
 3. ✅ Projects + tasks API, Next.js web app with Kanban board
-4. Real-time updates with Socket.IO
+4. ✅ Real-time updates and presence with Socket.IO
 5. Expo mobile app
 6. Comments, activity, notifications, My Work dashboard
 7. Marketing site, Stripe billing, deployment

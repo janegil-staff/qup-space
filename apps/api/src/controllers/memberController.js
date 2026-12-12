@@ -2,6 +2,8 @@
 import { WORKSPACE_ROLES } from '@qup-space/shared';
 import mongoose from 'mongoose';
 import { Membership } from '../models/Membership.js';
+import { publishWorkspace } from '../realtime/publish.js';
+import { removeUserFromWorkspace } from '../realtime/socket.js';
 import { AppError } from '../utils/AppError.js';
 
 function memberView(membership) {
@@ -69,6 +71,7 @@ export async function updateRole(req, res) {
 
   target.role = role;
   await target.save();
+  publishWorkspace(req, 'members:changed', { userId: target.user.id });
   res.json({ member: memberView(target) });
 }
 
@@ -97,5 +100,7 @@ export async function remove(req, res) {
   }
 
   await target.deleteOne();
+  await removeUserFromWorkspace(target.user._id, req.workspace._id);
+  publishWorkspace(req, 'members:changed', { userId: target.user.id });
   res.status(204).end();
 }

@@ -7,10 +7,11 @@ import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigat
 import { Suspense, useCallback, useMemo, useState } from 'react';
 import { Board } from '@/components/board/Board';
 import { TaskDrawer } from '@/components/board/TaskDrawer';
-import { AvatarStack } from '@/components/ui/Avatar';
+import { LiveBadge, PresenceStack } from '@/components/Presence';
 import { Button } from '@/components/ui/Button';
 import { PageSpinner } from '@/components/ui/Spinner';
-import { useCreateTask, useMembers, useProject, useTasks, useWorkspace } from '@/lib/queries';
+import { useCreateTask, useProject, useTasks, useWorkspace } from '@/lib/queries';
+import { useProjectPresence } from '@/lib/realtime';
 
 function ProjectBoard() {
   const { workspaceId, projectId } = useParams();
@@ -20,7 +21,7 @@ function ProjectBoard() {
   const { data: workspace } = useWorkspace(workspaceId);
   const { data: project, isLoading: loadingProject, error } = useProject(workspaceId, projectId);
   const { data: tasks, isLoading: loadingTasks } = useTasks(workspaceId, projectId);
-  const { data: members = [] } = useMembers(workspaceId);
+  const viewers = useProjectPresence(projectId);
   const createTask = useCreateTask(workspaceId, projectId);
   const [query, setQuery] = useState('');
 
@@ -68,6 +69,7 @@ function ProjectBoard() {
               {project.name}
             </h1>
             <div className="mt-1 flex items-center gap-3 text-[13px] text-slate-500">
+              <LiveBadge />
               <span className="font-mono">{project.key}</span>
               <span>·</span>
               <span>
@@ -87,7 +89,7 @@ function ProjectBoard() {
             </div>
           </div>
 
-          <AvatarStack users={members} max={4} size="md" />
+          <PresenceStack users={viewers} />
 
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

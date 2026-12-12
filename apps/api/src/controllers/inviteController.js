@@ -6,6 +6,7 @@ import { Membership } from '../models/Membership.js';
 import { User } from '../models/User.js';
 import { sendInviteEmail } from '../services/emailService.js';
 import { workspaceView } from '../services/workspaceService.js';
+import { emitToWorkspace } from '../realtime/socket.js';
 import { AppError } from '../utils/AppError.js';
 import { randomToken, sha256 } from '../utils/crypto.js';
 
@@ -133,6 +134,7 @@ export async function accept(req, res) {
 
   invite.acceptedAt = new Date();
   await invite.save();
+  emitToWorkspace(invite.workspace._id, 'members:changed', { userId: req.user.id });
 
   // The token came by email, so the user owns this address.
   if (!req.user.emailVerifiedAt) {

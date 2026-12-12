@@ -11,6 +11,7 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { post } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { LAST_WORKSPACE_KEY, useWorkspace } from '@/lib/queries';
+import { RealtimeProvider } from '@/lib/realtime';
 
 function VerifyBanner() {
   const [sent, setSent] = useState(false);
@@ -68,34 +69,39 @@ export default function WorkspaceLayout({ children }) {
   if (status !== 'authenticated') return <PageSpinner />;
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      <div className="hidden lg:block">
-        <Sidebar workspaceId={workspaceId} />
-      </div>
+    <RealtimeProvider workspaceId={workspaceId}>
+      <div className="flex h-screen overflow-hidden">
+        <div className="hidden lg:block">
+          <Sidebar workspaceId={workspaceId} />
+        </div>
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setMobileOpen(false)} />
-          <div className="relative h-full w-64">
-            <Sidebar workspaceId={workspaceId} onNavigate={() => setMobileOpen(false)} />
+        {mobileOpen && (
+          <div className="fixed inset-0 z-40 lg:hidden">
+            <div
+              className="absolute inset-0 bg-slate-900/50"
+              onClick={() => setMobileOpen(false)}
+            />
+            <div className="relative h-full w-64">
+              <Sidebar workspaceId={workspaceId} onNavigate={() => setMobileOpen(false)} />
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5 lg:hidden">
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
-          >
-            <MenuIcon className="h-5 w-5" />
-          </button>
-          <LogoMark className="h-6 w-6" />
-          <span className="truncate text-sm font-semibold">{workspace?.name}</span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5 lg:hidden">
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
+            >
+              <MenuIcon className="h-5 w-5" />
+            </button>
+            <LogoMark className="h-6 w-6" />
+            <span className="truncate text-sm font-semibold">{workspace?.name}</span>
+          </div>
+          {user && !user.emailVerified && <VerifyBanner />}
+          <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
         </div>
-        {user && !user.emailVerified && <VerifyBanner />}
-        <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
       </div>
-    </div>
+    </RealtimeProvider>
   );
 }

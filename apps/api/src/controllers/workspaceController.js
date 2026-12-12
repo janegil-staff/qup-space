@@ -1,6 +1,7 @@
 // apps/api/src/controllers/workspaceController.js
 import { Membership } from '../models/Membership.js';
 import { createWorkspace, deleteWorkspace, workspaceView } from '../services/workspaceService.js';
+import { publishWorkspace } from '../realtime/publish.js';
 import { AppError } from '../utils/AppError.js';
 
 export async function list(req, res) {
@@ -27,11 +28,13 @@ export async function get(req, res) {
 export async function update(req, res) {
   if (req.body.name !== undefined) req.workspace.name = req.body.name;
   await req.workspace.save();
+  publishWorkspace(req, 'workspace:updated', { workspace: req.workspace.toJSON() });
   res.json({ workspace: workspaceView(req.workspace, req.membership.role) });
 }
 
 export async function remove(req, res) {
   await deleteWorkspace(req.workspace);
+  publishWorkspace(req, 'workspace:deleted', { id: req.workspace.id });
   res.status(204).end();
 }
 
@@ -51,6 +54,7 @@ export async function transferOwnership(req, res) {
   await req.membership.save();
   req.workspace.owner = target.user;
   await req.workspace.save();
+  publishWorkspace(req, 'members:changed', {});
 
   res.json({ workspace: workspaceView(req.workspace, 'admin') });
 }

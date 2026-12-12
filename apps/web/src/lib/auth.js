@@ -4,6 +4,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { onSessionEnd, post, refreshSession, setAccessToken } from './api';
+import { closeSocket } from './socket';
 
 const AuthContext = createContext(null);
 
@@ -21,6 +22,7 @@ export function AuthProvider({ children }) {
       .then((data) => alive && setState({ status: 'authenticated', user: data.user }))
       .catch(() => alive && setState({ status: 'anonymous', user: null }));
     const off = onSessionEnd(() => {
+      closeSocket();
       queryClient.clear();
       setState({ status: 'anonymous', user: null });
     });
@@ -57,6 +59,7 @@ export function AuthProvider({ children }) {
     try {
       await post('/auth/logout');
     } finally {
+      closeSocket();
       setAccessToken(null);
       queryClient.clear();
       setState({ status: 'anonymous', user: null });

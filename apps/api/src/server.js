@@ -1,20 +1,25 @@
 // apps/api/src/server.js
+import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
+import { closeRealtime, initRealtime } from './realtime/socket.js';
 
 async function main() {
   await connectDb(env.MONGODB_URI);
   console.log('✓ MongoDB connected');
 
   const app = createApp();
-  const server = app.listen(env.PORT, () => {
-    console.log(`✓ Qup Space API on http://localhost:${env.PORT} (${env.NODE_ENV})`);
+  const server = createServer(app);
+  initRealtime(server);
+  server.listen(env.PORT, () => {
+    console.log(`✓ Qup Space API on http://localhost:${env.PORT} (${env.NODE_ENV}), real-time on`);
   });
 
   const shutdown = (signal) => {
     console.log(`${signal} received, shutting down…`);
     server.close(async () => {
+      await closeRealtime();
       await disconnectDb();
       process.exit(0);
     });

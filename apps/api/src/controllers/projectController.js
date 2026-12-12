@@ -8,6 +8,7 @@ import {
   suggestKey,
   uniqueKey,
 } from '../services/projectService.js';
+import { publishWorkspace } from '../realtime/publish.js';
 import { AppError } from '../utils/AppError.js';
 import { randomToken } from '../utils/crypto.js';
 
@@ -73,7 +74,9 @@ export async function create(req, res) {
     createdBy: req.user._id,
   });
 
-  res.status(201).json({ project: { ...project.toJSON(), taskCount: { total: 0, done: 0 } } });
+  const view = { ...project.toJSON(), taskCount: { total: 0, done: 0 } };
+  publishWorkspace(req, 'project:created', { project: view });
+  res.status(201).json({ project: view });
 }
 
 export async function get(req, res) {
@@ -94,6 +97,7 @@ export async function update(req, res) {
   if (archived !== undefined)
     project.archivedAt = archived ? (project.archivedAt ?? new Date()) : null;
   await project.save();
+  publishWorkspace(req, 'project:updated', { project });
   res.json({ project });
 }
 
@@ -162,10 +166,12 @@ export async function updateStatuses(req, res) {
     ),
   ]);
 
+  publishWorkspace(req, 'project:updated', { project });
   res.json({ project });
 }
 
 export async function remove(req, res) {
   await deleteProject(req.project);
+  publishWorkspace(req, 'project:deleted', { id: req.project.id });
   res.status(204).end();
 }

@@ -6,7 +6,7 @@ import { sentEmails } from '../../src/services/emailService.js';
 
 export const WS = '/api/v1/workspaces';
 
-/** Register a user; returns `{ user, get, post, patch, put, del }` bound to their access token. */
+/** Register a user; returns `{ user, token, get, post, patch, put, del }` bound to their access token. */
 export async function signUp(app, name) {
   const email = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}@example.com`;
   const res = await request(app)
@@ -17,6 +17,7 @@ export async function signUp(app, name) {
   const auth = (r) => r.set('Authorization', `Bearer ${res.body.accessToken}`);
   return {
     user: res.body.user,
+    token: res.body.accessToken,
     get: (url) => auth(request(app).get(url)),
     post: (url, body = {}) => auth(request(app).post(url)).send(body),
     patch: (url, body = {}) => auth(request(app).patch(url)).send(body),
