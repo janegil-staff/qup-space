@@ -52,7 +52,7 @@ export function useForm(schema, initial) {
 }
 
 /** Only allow internal redirect targets. */
-export function safeNext(next, fallback = '/') {
+export function safeNext(next, fallback = '/app') {
   return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//')
     ? next
     : fallback;

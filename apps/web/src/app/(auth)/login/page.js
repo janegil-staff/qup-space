@@ -66,7 +66,7 @@ function LoginForm() {
       <p className="mt-8 text-center text-sm text-slate-500">
         New to Qup Space?{' '}
         <Link
-          href={`/register${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}
+          href={`/register${next !== '/app' ? `?next=${encodeURIComponent(next)}` : ''}`}
           className="font-medium text-brand-600 hover:text-brand-700"
         >
           Create an account

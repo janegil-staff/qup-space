@@ -172,17 +172,15 @@ with `subtaskCount: { total, done }`; use `?parentId=<id>` to list a task's subt
 - **Validation:** forms use the same zod schemas as the API (`@qup-space/shared`).
 - **Design:** dark sidebar, light content, Geist font, indigo accent. Theme tokens are in `src/app/globals.css`.
 
-### Deploying the web app to Vercel
+### Pages
 
-| Setting        | Value                                                    |
-| -------------- | -------------------------------------------------------- |
-| Root directory | `apps/web`                                               |
-| Framework      | Next.js (auto-detected; installs from the repo root)     |
-| Environment    | `NEXT_PUBLIC_API_URL=https://api.your-domain.com/api/v1` |
+- `/` — landing page (public), `/privacy` and `/terms`
+- `/login`, `/register` and the other auth pages
+- `/app` — sends you to your last workspace
+- `/w/:workspaceId/...` — the app itself
 
-On the API, set `CORS_ORIGINS` to the web URL and `WEB_URL` to the same (used in email links).
-Host web and API on the same site (e.g. `qupspace.com` + `api.qupspace.com`) so the refresh
-cookie works with `COOKIE_SAMESITE=lax`.
+`robots.txt`, `sitemap.xml` and the share image (`/opengraph-image`) are generated from
+`src/app`. Set `NEXT_PUBLIC_SITE_URL` so links in them use the real domain.
 
 ## Mobile app
 
@@ -304,20 +302,11 @@ someone else changes something — no reloads.
 - **Scaling:** one API instance needs nothing extra. For several instances, add the
   Socket.IO Redis adapter so events reach clients on every instance.
 
-## Deploying the API to DigitalOcean App Platform
+## Deployment
 
-The API imports `packages/shared`, so it is deployed from the repo root:
-
-| Setting          | Value                         |
-| ---------------- | ----------------------------- |
-| Source directory | `/`                           |
-| Build command    | `npm ci`                      |
-| Run command      | `npm start -w @qup-space/api` |
-| HTTP port        | `4000` (or set `PORT`)        |
-| Health check     | `/health`                     |
-
-Environment variables: everything in `apps/api/.env.example`, with `NODE_ENV=production`,
-a MongoDB Atlas `MONGODB_URI` and a long random `JWT_ACCESS_SECRET`.
+See [docs/DEPLOY.md](docs/DEPLOY.md): MongoDB Atlas, the API on DigitalOcean App Platform
+(built with `apps/api/Dockerfile`), the web app on Vercel, email with Resend and the mobile
+builds with EAS. CI runs in GitHub Actions (`.github/workflows/ci.yml`).
 
 ## Roadmap
 
@@ -327,4 +316,6 @@ a MongoDB Atlas `MONGODB_URI` and a long random `JWT_ACCESS_SECRET`.
 4. ✅ Real-time updates and presence with Socket.IO
 5. ✅ Expo mobile app with push notifications
 6. ✅ Comments, activity history and inbox
-7. Marketing site, Stripe billing, deployment
+7. ✅ Landing page, privacy and terms, production deployment (free beta)
+8. Account settings and account deletion (required by the App Store)
+9. Paid plans with Stripe, when there are users who want more

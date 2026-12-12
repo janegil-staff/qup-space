@@ -62,7 +62,7 @@ export default function WorkspaceLayout({ children }) {
       try {
         localStorage.removeItem(LAST_WORKSPACE_KEY);
       } catch {}
-      router.replace('/');
+      router.replace('/app');
     }
   }, [error, router]);
 

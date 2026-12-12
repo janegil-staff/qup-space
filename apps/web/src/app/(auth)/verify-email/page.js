@@ -51,7 +51,7 @@ function Verify() {
         subtitle={ok ? 'Thanks! Your email address is confirmed.' : state.message}
       />
       <Link
-        href={authStatus === 'authenticated' ? '/' : '/login'}
+        href={authStatus === 'authenticated' ? '/app' : '/login'}
         className="text-sm font-medium text-brand-600 hover:text-brand-700"
       >
         {authStatus === 'authenticated' ? 'Continue to Qup Space' : 'Go to log in'}

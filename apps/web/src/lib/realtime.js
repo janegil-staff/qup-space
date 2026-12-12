@@ -125,7 +125,7 @@ export function RealtimeProvider({ workspaceId, children }) {
     function leave(message) {
       toast.info(message);
       qc.invalidateQueries({ queryKey: keys.workspaces });
-      router.replace('/');
+      router.replace('/app');
     }
 
     socket.on('connect', onConnect);

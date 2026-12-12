@@ -1,0 +1,65 @@
+# .do/app.yaml
+# DigitalOcean App Platform spec for the API.
+# Create the app:   doctl apps create --spec .do/app.yaml
+# Update it later:  doctl apps update <app-id> --spec .do/app.yaml
+# Secrets marked CHANGE_ME must be set in the dashboard (Settings → api → Environment Variables).
+name: qup-space-api
+region: fra
+
+domains:
+  - domain: api.qupspace.com
+    type: PRIMARY
+
+ingress:
+  rules:
+    - match:
+        path:
+          prefix: /
+      component:
+        name: api
+
+services:
+  - name: api
+    github:
+      repo: janegil-staff/qup-space
+      branch: main
+      deploy_on_push: true
+    source_dir: /
+    dockerfile_path: apps/api/Dockerfile
+    http_port: 4000
+    # Keep a single instance: real-time events and the due-today job run in-process.
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    health_check:
+      http_path: /health
+      initial_delay_seconds: 10
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: '4000'
+      - key: WEB_URL
+        value: https://qupspace.com
+      - key: CORS_ORIGINS
+        value: https://qupspace.com,https://www.qupspace.com
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: EMAIL_FROM
+        value: Qup Space <no-reply@qupspace.com>
+      - key: SMTP_HOST
+        value: smtp.resend.com
+      - key: SMTP_PORT
+        value: '465'
+      - key: SMTP_USER
+        value: resend
+      - key: DUE_REMINDER_HOUR_UTC
+        value: '6'
+      - key: MONGODB_URI
+        type: SECRET
+        value: CHANGE_ME
+      - key: JWT_ACCESS_SECRET
+        type: SECRET
+        value: CHANGE_ME
+      - key: SMTP_PASS
+        type: SECRET
+        value: CHANGE_ME

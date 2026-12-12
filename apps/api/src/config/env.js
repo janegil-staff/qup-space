@@ -44,3 +44,25 @@ function load() {
 }
 
 export const env = load();
+
+/**
+ * Settings that work in development but are almost certainly wrong in production.
+ * The server prints these at startup; it still starts, so a missing SMTP server
+ * doesn't take the whole API down.
+ */
+export function productionWarnings(e = env) {
+  if (!e.isProduction) return [];
+  const warnings = [];
+  const local = (url) => /localhost|127\.0\.0\.1/.test(url);
+  if (!e.SMTP_HOST) warnings.push('SMTP_HOST is empty: emails are only printed to the log.');
+  if (local(e.WEB_URL))
+    warnings.push('WEB_URL points to localhost: links in emails will not work.');
+  if (e.corsOrigins.length === 0 || e.corsOrigins.every(local)) {
+    warnings.push('CORS_ORIGINS only allows localhost: the web app will be blocked.');
+  }
+  if (local(e.MONGODB_URI)) warnings.push('MONGODB_URI points to a local database.');
+  if (e.COOKIE_SAMESITE === 'none' && e.corsOrigins.some((o) => o.startsWith('http://'))) {
+    warnings.push('COOKIE_SAMESITE=none needs HTTPS origins in CORS_ORIGINS.');
+  }
+  return warnings;
+}

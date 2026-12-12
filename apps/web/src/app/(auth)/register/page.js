@@ -61,7 +61,7 @@ function RegisterForm() {
       <p className="mt-8 text-center text-sm text-slate-500">
         Already have an account?{' '}
         <Link
-          href={`/login${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}
+          href={`/login${next !== '/app' ? `?next=${encodeURIComponent(next)}` : ''}`}
           className="font-medium text-brand-600 hover:text-brand-700"
         >
           Log in

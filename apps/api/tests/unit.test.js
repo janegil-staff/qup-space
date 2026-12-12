@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
+import { env, productionWarnings } from '../src/config/env.js';
 import { ORDER_STEP, orderBetween } from '../src/services/ordering.js';
 import { suggestKey } from '../src/services/projectService.js';
 import { signAccessToken, verifyAccessToken } from '../src/services/tokenService.js';
@@ -146,5 +147,37 @@ describe('project keys', () => {
     for (const name of ['a', 'Å', '42', 'x y', '🚀', 'Hello-world 2']) {
       expect(suggestKey(name)).toMatch(/^[A-Z][A-Z0-9]{1,5}$/);
     }
+  });
+});
+
+describe('productionWarnings', () => {
+  const prod = {
+    ...env,
+    isProduction: true,
+    SMTP_HOST: 'smtp.resend.com',
+    WEB_URL: 'https://qupspace.com',
+    MONGODB_URI: 'mongodb+srv://user:pass@cluster0.mongodb.net/qup-space',
+    COOKIE_SAMESITE: 'lax',
+    corsOrigins: ['https://qupspace.com'],
+  };
+
+  it('is quiet outside production', () => {
+    expect(productionWarnings({ ...prod, isProduction: false, SMTP_HOST: '' })).toEqual([]);
+  });
+
+  it('is quiet for a complete production setup', () => {
+    expect(productionWarnings(prod)).toEqual([]);
+  });
+
+  it('flags the usual mistakes', () => {
+    const warnings = productionWarnings({
+      ...prod,
+      SMTP_HOST: '',
+      WEB_URL: 'http://localhost:3000',
+      MONGODB_URI: 'mongodb://127.0.0.1:27017/qup-space',
+      corsOrigins: ['http://localhost:3000'],
+      COOKIE_SAMESITE: 'none',
+    });
+    expect(warnings).toHaveLength(5);
   });
 });

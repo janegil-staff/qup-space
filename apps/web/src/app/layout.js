@@ -2,13 +2,20 @@
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
 import './globals.css';
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
 import Providers from './providers';
 
 export const metadata = {
-  title: { default: 'Qup Space', template: '%s · Qup Space' },
-  description: 'Projects, tasks and teamwork in one calm space.',
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  description: SITE_TAGLINE,
+  applicationName: SITE_NAME,
   icons: { icon: '/favicon.svg' },
+  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_US' },
+  twitter: { card: 'summary_large_image' },
 };
+
+export const viewport = { themeColor: '#0b0d12' };
 
 export default function RootLayout({ children }) {
   return (

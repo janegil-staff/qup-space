@@ -1,5 +1,6 @@
 // apps/web/src/app/(auth)/layout.js
 import { CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
 
 const points = [
@@ -20,7 +21,9 @@ export default function AuthLayout({ children }) {
           className="pointer-events-none absolute -bottom-48 right-[-120px] h-[460px] w-[460px] rounded-full opacity-25 blur-3xl"
           style={{ background: 'radial-gradient(closest-side, #0ea5e9, transparent)' }}
         />
-        <Logo dark className="relative" />
+        <Link href="/" className="relative w-fit">
+          <Logo dark />
+        </Link>
         <div className="relative mt-auto max-w-md">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight text-white">
             One calm space for your team&apos;s work.
@@ -42,7 +45,9 @@ export default function AuthLayout({ children }) {
 
       <main className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-[380px]">
-          <Logo className="mb-10 lg:hidden" />
+          <Link href="/" className="mb-10 block w-fit lg:hidden">
+            <Logo />
+          </Link>
           {children}
         </div>
       </main>

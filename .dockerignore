@@ -1,0 +1,11 @@
+# .dockerignore
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+.git
+apps/web
+apps/mobile
+apps/api/tests
+**/.next
+**/coverage

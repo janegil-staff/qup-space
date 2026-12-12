@@ -114,7 +114,7 @@ export default function MembersPage() {
   const leave = async () => {
     if (!confirm(`Leave ${workspace.name}?`)) return;
     await removeMember.mutateAsync(user.id);
-    router.replace('/');
+    router.replace('/app');
   };
 
   return (
