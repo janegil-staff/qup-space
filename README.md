@@ -184,6 +184,37 @@ On the API, set `CORS_ORIGINS` to the web URL and `WEB_URL` to the same (used in
 Host web and API on the same site (e.g. `qupspace.com` + `api.qupspace.com`) so the refresh
 cookie works with `COOKIE_SAMESITE=lax`.
 
+## Mobile app
+
+`apps/mobile` is an Expo Router app in plain JavaScript (SDK 58).
+
+```bash
+cp apps/mobile/.env.example apps/mobile/.env   # set EXPO_PUBLIC_API_URL
+npm run dev:api                                # terminal 1
+npm run dev:mobile                             # terminal 2, then press i (iOS), a (Android) or scan the QR code
+```
+
+`EXPO_PUBLIC_API_URL` must be reachable from the phone: `localhost` works in the iOS simulator,
+the Android emulator needs `10.0.2.2`, and a real phone with Expo Go needs your computer's LAN IP
+(e.g. `http://192.168.1.20:4000/api/v1`). The API's CORS list only matters for browsers, so the app needs no extra setting.
+
+| Screen                                 | What                                                                                            |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Login, Create account, Forgot password | Same validation as the API and web                                                              |
+| Today                                  | Your open tasks grouped by Overdue / Today / Next 7 days / Later / No due date                  |
+| Projects                               | Progress per project, create a project                                                          |
+| Board                                  | One column per page: swipe or tap a column chip. Long-press a card to move it, `+` to add tasks |
+| Task                                   | Edit status, priority, due date, assignees, labels, description and subtasks (saves as you go)  |
+| Team                                   | Members and roles; admins can invite                                                            |
+| Account                                | Switch or create workspaces, log out                                                            |
+
+- **Session:** the app sends `X-Client: mobile`, so the API returns the refresh token in the body.
+  It is stored in the device keychain (`expo-secure-store`) and rotated on every refresh.
+- **Real-time:** same Socket.IO events as the web app, plus presence on the board; reconnects when
+  the app returns to the foreground.
+- **React version:** the root `package.json` pins React with `overrides`, so Expo and Next.js share
+  one copy (`react@19.3.0`). Keep them in step when upgrading Expo.
+
 ## Real-time
 
 The API runs a Socket.IO server on the same port. The web app connects with the access token,
@@ -235,6 +266,6 @@ a MongoDB Atlas `MONGODB_URI` and a long random `JWT_ACCESS_SECRET`.
 2. ✅ Workspaces, members, invites, roles
 3. ✅ Projects + tasks API, Next.js web app with Kanban board
 4. ✅ Real-time updates and presence with Socket.IO
-5. Expo mobile app
+5. ✅ Expo mobile app (push notifications next)
 6. Comments, activity, notifications, My Work dashboard
 7. Marketing site, Stripe billing, deployment

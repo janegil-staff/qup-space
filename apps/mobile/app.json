@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Qup Space",
+    "slug": "qup-space",
+    "scheme": "qupspace",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.qup.space",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.qup.space"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": ["expo-router", "expo-secure-store"]
+  }
+}

@@ -17,10 +17,15 @@
     "start:api": "npm start -w @qup-space/api",
     "test": "npm test --workspaces --if-present",
     "test:api": "npm test -w @qup-space/api",
-    "format": "prettier --write \"**/*.{js,json,md}\" --ignore-path .gitignore"
+    "format": "prettier --write \"**/*.{js,json,md}\" --ignore-path .gitignore",
+    "dev:mobile": "npm start -w @qup-space/mobile"
   },
   "devDependencies": {
     "prettier": "^3.4.0",
     "vitest": "^3.2.0"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   }
 }
