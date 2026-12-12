@@ -1,0 +1,30 @@
+// apps/api/src/routes/authRoutes.js
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  refreshSchema,
+  registerSchema,
+  resetPasswordSchema,
+  verifyEmailSchema,
+} from '@qup-space/shared';
+import { Router } from 'express';
+import * as auth from '../controllers/authController.js';
+import { authLimiter, emailLimiter } from '../middleware/rateLimit.js';
+import { requireAuth } from '../middleware/requireAuth.js';
+import { validate } from '../middleware/validate.js';
+
+const router = Router();
+
+router.post('/register', authLimiter, validate(registerSchema), auth.register);
+router.post('/login', authLimiter, validate(loginSchema), auth.login);
+router.post('/refresh', authLimiter, validate(refreshSchema), auth.refresh);
+router.post('/logout', validate(refreshSchema), auth.logout);
+router.post('/logout-all', requireAuth, auth.logoutAll);
+router.get('/me', requireAuth, auth.me);
+
+router.post('/verify-email', authLimiter, validate(verifyEmailSchema), auth.verifyEmail);
+router.post('/resend-verification', emailLimiter, requireAuth, auth.resendVerification);
+router.post('/forgot-password', emailLimiter, validate(forgotPasswordSchema), auth.forgotPassword);
+router.post('/reset-password', authLimiter, validate(resetPasswordSchema), auth.resetPassword);
+
+export default router;

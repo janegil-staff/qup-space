@@ -1,0 +1,56 @@
+# apps/api/requests.http
+# Try the API from VS Code (REST Client extension) or JetBrains HTTP client.
+
+@base = http://localhost:4000/api/v1/auth
+@accessToken = paste-access-token-here
+
+### Health
+GET http://localhost:4000/health
+
+### Register
+POST {{base}}/register
+Content-Type: application/json
+
+{ "name": "Jan Egil", "email": "jan@example.com", "password": "secret123" }
+
+### Login (web: refresh token in cookie)
+POST {{base}}/login
+Content-Type: application/json
+
+{ "email": "jan@example.com", "password": "secret123" }
+
+### Login (mobile: refresh token in body)
+POST {{base}}/login
+Content-Type: application/json
+X-Client: mobile
+
+{ "email": "jan@example.com", "password": "secret123" }
+
+### Me
+GET {{base}}/me
+Authorization: Bearer {{accessToken}}
+
+### Refresh (mobile)
+POST {{base}}/refresh
+Content-Type: application/json
+X-Client: mobile
+
+{ "refreshToken": "paste-refresh-token-here" }
+
+### Verify email (token from the console email)
+POST {{base}}/verify-email
+Content-Type: application/json
+
+{ "token": "paste-token-here" }
+
+### Forgot password
+POST {{base}}/forgot-password
+Content-Type: application/json
+
+{ "email": "jan@example.com" }
+
+### Reset password
+POST {{base}}/reset-password
+Content-Type: application/json
+
+{ "token": "paste-token-here", "password": "newpass456" }

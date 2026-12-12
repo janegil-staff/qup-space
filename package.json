@@ -1,0 +1,24 @@
+{
+  "name": "qup-space",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Qup Space \u2014 work management for small teams (API, web and mobile)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @qup-space/api",
+    "start:api": "npm start -w @qup-space/api",
+    "test": "npm test --workspaces --if-present",
+    "test:api": "npm test -w @qup-space/api",
+    "format": "prettier --write \"**/*.{js,json,md}\" --ignore-path .gitignore"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.0",
+    "vitest": "^3.2.0"
+  }
+}

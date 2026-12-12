@@ -1,0 +1,81 @@
+// apps/api/tests/unit.test.js
+// Tests that need no database.
+import mongoose from 'mongoose';
+import request from 'supertest';
+import { describe, expect, it } from 'vitest';
+import { createApp } from '../src/app.js';
+import { signAccessToken, verifyAccessToken } from '../src/services/tokenService.js';
+import { randomToken, sha256 } from '../src/utils/crypto.js';
+
+const app = createApp();
+
+describe('access tokens', () => {
+  it('round-trips the user id', () => {
+    const id = new mongoose.Types.ObjectId();
+    const token = signAccessToken({ _id: id });
+    expect(verifyAccessToken(token)).toBe(id.toString());
+  });
+
+  it('rejects tampered tokens', () => {
+    const token = signAccessToken({ _id: new mongoose.Types.ObjectId() });
+    expect(() => verifyAccessToken(`${token}x`)).toThrow(/Invalid access token/);
+  });
+});
+
+describe('crypto helpers', () => {
+  it('makes unique url-safe tokens and stable hashes', () => {
+    const a = randomToken();
+    expect(a).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(randomToken()).not.toBe(a);
+    expect(sha256('x')).toBe(sha256('x'));
+    expect(sha256('x')).toHaveLength(64);
+  });
+});
+
+describe('app without database', () => {
+  it('serves /health', async () => {
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+  });
+
+  it('returns JSON 404 for unknown routes', async () => {
+    const res = await request(app).get('/api/v1/nope');
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('ROUTE_NOT_FOUND');
+  });
+
+  it('validates before touching the database', async () => {
+    const res = await request(app).post('/api/v1/auth/register').send({ email: 'bad' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.details).toMatchObject({
+      name: 'Name is required',
+      email: 'Enter a valid email address',
+      password: 'Password is required',
+    });
+  });
+
+  it('rejects malformed JSON', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email":');
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('INVALID_JSON');
+  });
+
+  it('requires a bearer token for /me', async () => {
+    const res = await request(app).get('/api/v1/auth/me');
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('NO_TOKEN');
+  });
+
+  it('sets security headers and CORS for the web app', async () => {
+    const res = await request(app).get('/health').set('Origin', 'http://localhost:3000');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:3000');
+    expect(res.headers['access-control-allow-credentials']).toBe('true');
+    expect(res.headers['x-powered-by']).toBeUndefined();
+  });
+});

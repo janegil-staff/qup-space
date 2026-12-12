@@ -1,0 +1,76 @@
+// apps/api/src/services/emailService.js
+import nodemailer from 'nodemailer';
+import { env } from '../config/env.js';
+
+/** Emails sent while NODE_ENV=test, so tests can read links from them. */
+export const sentEmails = [];
+
+let transport = null;
+function getTransport() {
+  if (!env.SMTP_HOST) return null;
+  transport ??= nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_PORT === 465,
+    auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
+  });
+  return transport;
+}
+
+export async function sendEmail({ to, subject, text, html }) {
+  if (env.isTest) {
+    sentEmails.push({ to, subject, text, html });
+    return;
+  }
+  const t = getTransport();
+  if (!t) {
+    console.log(`\n📧 Email to ${to}\n   Subject: ${subject}\n${text.replace(/^/gm, '   ')}\n`);
+    return;
+  }
+  await t.sendMail({ from: env.EMAIL_FROM, to, subject, text, html });
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+function layout(title, body, buttonText, url) {
+  return `<!doctype html><html><body style="margin:0;background:#f5f6f8;font-family:Inter,Segoe UI,Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px">
+<table width="480" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;padding:32px">
+<tr><td style="font-size:20px;font-weight:600;color:#111827">${title}</td></tr>
+<tr><td style="padding:12px 0 24px;font-size:15px;line-height:1.6;color:#4b5563">${body}</td></tr>
+<tr><td><a href="${url}" style="display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">${buttonText}</a></td></tr>
+<tr><td style="padding-top:24px;font-size:12px;color:#9ca3af">If the button doesn't work, open this link:<br>${url}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+export function sendVerificationEmail(user, token) {
+  const url = `${env.WEB_URL}/verify-email?token=${encodeURIComponent(token)}`;
+  return sendEmail({
+    to: user.email,
+    subject: 'Verify your email for Qup Space',
+    text: `Hi ${user.name},\n\nConfirm your email address:\n${url}\n\nThe link is valid for 24 hours.`,
+    html: layout(
+      'Verify your email',
+      `Hi ${escapeHtml(user.name)}, confirm your email address to finish setting up Qup Space. The link is valid for 24 hours.`,
+      'Verify email',
+      url,
+    ),
+  });
+}
+
+export function sendPasswordResetEmail(user, token) {
+  const url = `${env.WEB_URL}/reset-password?token=${encodeURIComponent(token)}`;
+  return sendEmail({
+    to: user.email,
+    subject: 'Reset your Qup Space password',
+    text: `Hi ${user.name},\n\nReset your password:\n${url}\n\nThe link is valid for 1 hour. If you didn't ask for this, ignore this email.`,
+    html: layout(
+      'Reset your password',
+      `Hi ${escapeHtml(user.name)}, click the button to choose a new password. The link is valid for 1 hour. If you didn't ask for this, you can ignore this email.`,
+      'Reset password',
+      url,
+    ),
+  });
+}
