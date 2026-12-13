@@ -1,6 +1,7 @@
 // apps/web/src/app/layout.js
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import './globals.css';
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
 import Providers from './providers';

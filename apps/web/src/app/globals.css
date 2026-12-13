@@ -4,6 +4,7 @@
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: 'Bricolage Grotesque Variable', var(--font-geist-sans), ui-sans-serif, sans-serif;
 
   --color-brand-50: #eef2ff;
   --color-brand-100: #e0e7ff;
@@ -21,6 +22,18 @@
   --color-ink-300: #b4bac6;
 
   --color-canvas: #f6f7f9;
+
+  /* Marketing site: a deep indigo night, not plain black */
+  --color-night-950: #0d0b1f;
+  --color-night-900: #17143a;
+  --color-night-800: #221e4d;
+  --color-night-700: #2f2a63;
+  --color-paper: #f4f3ff;
+  --color-haze: #b9b4e6;
+  --color-haze-dim: #8a84bd;
+  --color-iris: #6d5efc;
+  --color-iris-soft: #9d93ff;
+  --color-signal: #ffb547;
 
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
   --shadow-pop: 0 12px 32px -8px rgb(16 24 40 / 0.18), 0 4px 8px -4px rgb(16 24 40 / 0.08);
@@ -44,4 +57,12 @@ body {
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: rgb(148 163 184 / 0.5) transparent;
+}
+
+/* Display headlines on the public pages: big, tight, optical size follows the font size */
+.display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
 }
