@@ -74,7 +74,7 @@ export default function OpengraphImage() {
             Plan, track and ship together.
           </div>
           <div style={{ marginTop: 24, fontSize: 28, color: '#b4bac6' }}>
-            Projects, boards and tasks for small teams. Free while in beta.
+            Projects, boards and tasks for small teams. Free to use.
           </div>
         </div>
         <div style={{ display: 'flex', gap: 14 }}>

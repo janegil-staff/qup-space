@@ -24,11 +24,10 @@ export default function TermsPage() {
         <Link href="/privacy">privacy policy</Link>.
       </p>
 
-      <h2>The beta</h2>
+      <h2>Free to use</h2>
       <p>
-        {SITE_NAME} is in beta and free to use. Features may change, and the service may
-        occasionally be unavailable. If we introduce paid plans, we will tell you in advance, and
-        nothing you already use will be charged without your clear consent.
+        {SITE_NAME} is free to use, with no paid plans. Features may change, and the service may
+        occasionally be unavailable. We will never charge you without your clear consent.
       </p>
 
       <h2>Your account</h2>
@@ -65,9 +64,9 @@ export default function TermsPage() {
 
       <h2>No warranty and limited liability</h2>
       <p>
-        The service is provided “as is” during the beta. To the extent Norwegian law allows, we are
-        not liable for indirect losses or lost data, and our total liability is limited to NOK
-        1,000. Nothing in these terms limits rights you have as a consumer under mandatory law.
+        The service is provided “as is”. To the extent Norwegian law allows, we are not liable for
+        indirect losses or lost data, and our total liability is limited to NOK 1,000. Nothing in
+        these terms limits rights you have as a consumer under mandatory law.
       </p>
 
       <h2>Changes to these terms</h2>

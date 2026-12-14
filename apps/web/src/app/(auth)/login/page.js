@@ -8,7 +8,9 @@ import { Suspense, useEffect } from 'react';
 import { AuthHeading, authLink, FormError } from '@/components/AuthHeading';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Input';
+import { TryDemoButton } from '@/components/TryDemoButton';
 import { useAuth } from '@/lib/auth';
+import { DEMO_ENABLED } from '@/lib/site';
 import { safeNext, useForm } from '@/lib/useForm';
 
 function LoginForm() {
@@ -60,6 +62,17 @@ function LoginForm() {
           Log in
         </Button>
       </form>
+      {DEMO_ENABLED && (
+        <>
+          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-haze-dim">
+            <span className="h-px flex-1 bg-white/10" /> or{' '}
+            <span className="h-px flex-1 bg-white/10" />
+          </div>
+          <TryDemoButton className="h-12 w-full text-[15px]">
+            Try the demo, no account needed
+          </TryDemoButton>
+        </>
+      )}
       <p className="mt-8 text-center text-sm text-haze">
         New to Qup Space?{' '}
         <Link

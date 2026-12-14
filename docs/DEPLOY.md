@@ -124,6 +124,7 @@ Environment variables (Production):
 NEXT_PUBLIC_API_URL=https://api.qupspace.com/api/v1
 NEXT_PUBLIC_SITE_URL=https://qupspace.com
 NEXT_PUBLIC_CONTACT_EMAIL=hello@qupspace.com
+NEXT_PUBLIC_DEMO_ENABLED=true
 ```
 
 `NEXT_PUBLIC_*` values are built into the pages, so **redeploy** after changing them.
@@ -144,6 +145,29 @@ eas submit --profile production --platform android
 ```
 
 The store listings need the privacy policy URL: `https://qupspace.com/privacy`.
+
+## Public demo account
+
+Visitors can click **Try the demo** on the landing page, the login page or the app's login
+screen and land in the seeded _Northwind Studio_ workspace without an account.
+
+| Where        | Setting                    | Value                          |
+| ------------ | -------------------------- | ------------------------------ |
+| API (DO)     | `DEMO_ENABLED`             | `true`                         |
+| API (DO)     | `DEMO_RESET_HOUR_UTC`      | `2` (03:00 in Oslo in winter)  |
+| Web (Vercel) | `NEXT_PUBLIC_DEMO_ENABLED` | `true`, then redeploy          |
+| Mobile (EAS) | `EXPO_PUBLIC_DEMO_ENABLED` | `true` (already in `eas.json`) |
+
+- The first "Try the demo" creates the demo data; after that the API rebuilds it once a night,
+  so whatever visitors change is gone by morning.
+- Visitors can do almost everything, but the demo user can't change its name, email or password,
+  delete the account, log out everyone, send invites (real emails), delete or give away a
+  workspace, or remove people. Push registration is ignored so visitors don't get each other's
+  pushes.
+- In production the seeded users get a random password, so the only way in is the button. Set
+  `SEED_PASSWORD` on the API if you want to log in with a password too.
+- To turn the demo off, set `DEMO_ENABLED=false` (and the two public flags) and run
+  `npm run seed:remove -- --allow-remote` against the production database.
 
 ## 6. Check that everything works
 

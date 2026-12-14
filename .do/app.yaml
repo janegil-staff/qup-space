@@ -54,6 +54,10 @@ services:
         value: resend
       - key: DUE_REMINDER_HOUR_UTC
         value: '6'
+      - key: DEMO_ENABLED
+        value: 'true'
+      - key: DEMO_RESET_HOUR_UTC
+        value: '2'
       - key: MONGODB_URI
         type: SECRET
         value: CHANGE_ME

@@ -265,6 +265,14 @@ export default function Account() {
       contentContainerStyle={{ paddingBottom: 40 }}
     >
       <LargeHeader title="Account" />
+      {user.demo && (
+        <View style={[s.card, s.demoNote]}>
+          <Text style={text.small}>
+            This is the shared demo account, so its name, email, password and deletion are locked.
+            Create your own free account to try these.
+          </Text>
+        </View>
+      )}
       <View style={[s.card, s.profile]}>
         <Avatar user={user} size={52} ring={colors.card} />
         <View style={{ flex: 1 }}>
@@ -346,6 +354,7 @@ const s = StyleSheet.create({
     overflow: 'hidden',
   },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
+  demoNote: { padding: 14, marginBottom: 12, backgroundColor: colors.brandSoft },
   section: {
     ...text.overline,
     paddingHorizontal: 20,

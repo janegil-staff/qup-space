@@ -1,6 +1,7 @@
 // apps/api/src/controllers/meController.js
 import { DEFAULT_NOTIFICATION_SETTINGS } from '@qup-space/shared';
 import { PushDevice } from '../models/PushDevice.js';
+import { isDemoUser } from '../services/demo.js';
 
 function settingsOf(user) {
   const s = user.notificationSettings ?? {};
@@ -14,6 +15,8 @@ function settingsOf(user) {
 
 /** Save this device's Expo push token. A token moves to the user who registers it last. */
 export async function registerDevice(req, res) {
+  // Many visitors share the demo user; their phones shouldn't get each other's pushes.
+  if (isDemoUser(req.user)) return res.status(204).end();
   const { token, platform } = req.body;
   await PushDevice.findOneAndUpdate(
     { token },

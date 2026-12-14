@@ -1,6 +1,7 @@
 // apps/api/src/models/User.js
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
+import { isDemoUser } from '../services/demo.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -61,6 +62,8 @@ const userSchema = new mongoose.Schema(
         delete ret.emailChangeExpires;
         delete ret.tokensValidAfter;
         ret.emailVerified = Boolean(ret.emailVerifiedAt);
+        // The shared public demo account: the apps show a banner and hide account changes.
+        if (isDemoUser(ret)) ret.demo = true;
         return ret;
       },
     },

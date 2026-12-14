@@ -65,6 +65,14 @@ export default function Today() {
             title={greeting(user.name)}
             subtitle={`${date} · ${workspace?.name ?? ''}`}
           />
+          {user.demo && (
+            <View style={s.demo}>
+              <Text style={s.demoText}>
+                <Text style={{ fontWeight: '700', color: colors.text }}>You’re in the demo. </Text>
+                Change anything you like; it resets every night.
+              </Text>
+            </View>
+          )}
           <View style={s.stats}>
             <Stat
               icon={Inbox}
@@ -115,6 +123,16 @@ export default function Today() {
 }
 
 const s = StyleSheet.create({
+  demo: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    padding: 12,
+    borderRadius: radius.md,
+    backgroundColor: colors.brandSoft,
+    borderWidth: 1,
+    borderColor: 'rgba(109,94,252,0.35)',
+  },
+  demoText: { fontSize: 14, lineHeight: 20, color: colors.text2 },
   stats: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginBottom: 8 },
   stat: {
     flex: 1,

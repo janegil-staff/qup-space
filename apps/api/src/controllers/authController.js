@@ -1,5 +1,8 @@
 // apps/api/src/controllers/authController.js
+import { env } from '../config/env.js';
+import { ensureDemoUser } from '../jobs/demoReset.js';
 import { User } from '../models/User.js';
+import { isDemoUser } from '../services/demo.js';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../services/emailService.js';
 import { createWorkspace, personalWorkspaceName } from '../services/workspaceService.js';
 import {
@@ -68,6 +71,20 @@ export async function login(req, res) {
   sendSession(req, res, user, refreshToken);
 }
 
+/**
+ * POST /auth/demo — log in as the shared demo user, no password. Only while DEMO_ENABLED is on;
+ * creates the demo data first if it's missing.
+ */
+export async function demo(req, res) {
+  if (!env.DEMO_ENABLED) throw AppError.notFound('The demo is not available', 'DEMO_DISABLED');
+  const user = await ensureDemoUser();
+  if (!user) throw new AppError(503, 'DEMO_UNAVAILABLE', 'The demo is being set up, try again');
+  user.lastLoginAt = new Date();
+  await user.save();
+  const refreshToken = await issueRefreshToken(user._id, requestMeta(req));
+  sendSession(req, res, user, refreshToken);
+}
+
 export async function refresh(req, res) {
   try {
     const { userId, refreshToken } = await rotateRefreshToken(
@@ -128,7 +145,7 @@ export async function resendVerification(req, res) {
 
 export async function forgotPassword(req, res) {
   const user = await User.findOne({ email: req.body.email });
-  if (user) {
+  if (user && !isDemoUser(user)) {
     const token = randomToken();
     user.passwordResetTokenHash = sha256(token);
     user.passwordResetExpires = new Date(Date.now() + RESET_TTL_MS);

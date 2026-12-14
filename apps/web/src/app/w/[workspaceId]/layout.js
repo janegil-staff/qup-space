@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { CommandPalette, usePaletteShortcut } from '@/components/CommandPalette';
 import { CreateProjectModal } from '@/components/CreateModals';
+import { DemoBanner } from '@/components/DemoBanner';
 import { Sidebar } from '@/components/Sidebar';
 import { LogoMark } from '@/components/ui/Logo';
 import { NightSurface } from '@/components/ui/Surface';
@@ -126,6 +127,7 @@ export default function WorkspaceLayout({ children }) {
                 <Search className="h-5 w-5" />
               </button>
             </div>
+            <DemoBanner />
             {user && !user.emailVerified && <VerifyBanner />}
             <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
           </div>

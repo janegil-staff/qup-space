@@ -354,6 +354,12 @@ export default function AccountPage() {
     <div className="min-h-full">
       <PageHeader title="Account" subtitle="Your profile, login and data." />
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        {user.demo && (
+          <p className="rounded-xl bg-iris/10 px-4 py-3 text-sm text-fg-2 ring-1 ring-inset ring-iris/25">
+            This is the shared demo account, so its name, email, password and deletion are locked.
+            Create your own free account to try these.
+          </p>
+        )}
         <Section title="Profile" description="How you appear to people in your workspaces.">
           <ProfileForm user={user} setUser={setUser} />
         </Section>

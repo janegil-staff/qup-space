@@ -22,7 +22,8 @@ import { RefreshToken } from '../models/RefreshToken.js';
 import { Task } from '../models/Task.js';
 import { User } from '../models/User.js';
 import { Workspace } from '../models/Workspace.js';
-import { DEMO_EMAIL, DEMO_PASSWORD, PEOPLE, WORKSPACES } from './content.js';
+import { seedPassword } from '../services/demo.js';
+import { DEMO_EMAIL, PEOPLE, WORKSPACES } from './content.js';
 import { buildDemoData } from './demoData.js';
 
 /** Collection order for inserting; references only point backwards. */
@@ -80,6 +81,20 @@ export async function removeDemoData() {
   return { users: userIds.length, workspaces: wsIds.length };
 }
 
+/**
+ * Replace the demo data with a fresh copy (used by `npm run seed` and the nightly demo reset).
+ * Expects an open database connection. Returns the documents that were written.
+ */
+export async function resetDemoData({ password, large = 0, now = new Date() }) {
+  await removeDemoData();
+  // Unique indexes (emails, slugs, task numbers) must exist before raw inserts.
+  await Promise.all(COLLECTIONS.map(([, Model]) => Model.createIndexes()));
+  const passwordHash = await bcrypt.hash(password, 12);
+  const data = buildDemoData({ now, passwordHash, large });
+  await writeDemoData(data);
+  return data;
+}
+
 export async function writeDemoData(data) {
   for (const [name, Model] of COLLECTIONS) {
     const docs = await toDocuments(Model, data[name]);
@@ -113,10 +128,12 @@ export function isLocalDatabase(uri) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  if ((!isLocalDatabase(env.MONGODB_URI) || env.isProduction) && !args.allowRemote) {
+  const allowRemote = args.allowRemote || env.SEED_ALLOW_REMOTE;
+  if ((!isLocalDatabase(env.MONGODB_URI) || env.isProduction) && !allowRemote) {
     console.error(
       'MONGODB_URI is not a local database. The seed replaces the demo account there too;\n' +
-        'if that is what you want, run it again with --allow-remote.',
+        'if that is what you want, run it again with --allow-remote\n' +
+        '(or put SEED_ALLOW_REMOTE=true in your local apps/api/.env).',
     );
     process.exit(1);
   }
@@ -134,13 +151,8 @@ async function main() {
     return;
   }
 
-  // Unique indexes (emails, slugs, task numbers) must exist before raw inserts.
-  await Promise.all(COLLECTIONS.map(([, Model]) => Model.createIndexes()));
-
-  const password = process.env.SEED_PASSWORD || DEMO_PASSWORD;
-  const passwordHash = await bcrypt.hash(password, 12);
-  const data = buildDemoData({ now: new Date(), passwordHash, large: args.large });
-  await writeDemoData(data);
+  const password = seedPassword();
+  const data = await resetDemoData({ password, large: args.large });
   await disconnectDb();
 
   const count = (name) => data[name].length.toLocaleString('en');

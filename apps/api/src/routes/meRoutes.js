@@ -14,6 +14,7 @@ import { Router } from 'express';
 import * as account from '../controllers/accountController.js';
 import * as me from '../controllers/meController.js';
 import * as notifications from '../controllers/notificationController.js';
+import { blockDemo } from '../middleware/demoGuard.js';
 import { authLimiter, emailLimiter } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
@@ -24,13 +25,36 @@ const router = Router();
 router.use(requireAuth);
 
 // Your account
-router.patch('/', validate(updateProfileSchema), account.updateProfile);
-router.post('/password', authLimiter, validate(changePasswordSchema), account.changePassword);
-router.post('/email', emailLimiter, validate(changeEmailSchema), account.requestEmailChange);
-router.delete('/email', account.cancelEmailChange);
+router.patch(
+  '/',
+  blockDemo('change its name'),
+  validate(updateProfileSchema),
+  account.updateProfile,
+);
+router.post(
+  '/password',
+  authLimiter,
+  blockDemo('change its password'),
+  validate(changePasswordSchema),
+  account.changePassword,
+);
+router.post(
+  '/email',
+  emailLimiter,
+  blockDemo('change its email'),
+  validate(changeEmailSchema),
+  account.requestEmailChange,
+);
+router.delete('/email', blockDemo('change its email'), account.cancelEmailChange);
 router.get('/export', account.exportData);
 router.get('/deletion-plan', account.deletionPlan);
-router.post('/delete', authLimiter, validate(deleteAccountSchema), account.remove);
+router.post(
+  '/delete',
+  authLimiter,
+  blockDemo('be deleted'),
+  validate(deleteAccountSchema),
+  account.remove,
+);
 
 // Devices and notifications
 

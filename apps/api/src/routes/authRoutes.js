@@ -11,6 +11,7 @@ import {
 import { Router } from 'express';
 import * as account from '../controllers/accountController.js';
 import * as auth from '../controllers/authController.js';
+import { blockDemo } from '../middleware/demoGuard.js';
 import { authLimiter, emailLimiter } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
@@ -19,9 +20,10 @@ const router = Router();
 
 router.post('/register', authLimiter, validate(registerSchema), auth.register);
 router.post('/login', authLimiter, validate(loginSchema), auth.login);
+router.post('/demo', authLimiter, auth.demo);
 router.post('/refresh', authLimiter, validate(refreshSchema), auth.refresh);
 router.post('/logout', validate(refreshSchema), auth.logout);
-router.post('/logout-all', requireAuth, auth.logoutAll);
+router.post('/logout-all', requireAuth, blockDemo('log out every visitor'), auth.logoutAll);
 router.get('/me', requireAuth, auth.me);
 
 router.post('/verify-email', authLimiter, validate(verifyEmailSchema), auth.verifyEmail);

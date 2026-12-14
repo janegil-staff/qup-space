@@ -56,6 +56,8 @@ export function AuthProvider({ children }) {
     (name, email, password) => post('/auth/register', { name, email, password }).then(start),
     [start],
   );
+  /** Log in as the shared demo user (only when the API has DEMO_ENABLED on). */
+  const loginDemo = useCallback(() => post('/auth/demo').then(start), [start]);
 
   const logout = useCallback(async () => {
     await unregisterPush();
@@ -99,6 +101,7 @@ export function AuthProvider({ children }) {
     () => ({
       ...state,
       login,
+      loginDemo,
       register,
       logout,
       logoutEverywhere,
@@ -107,7 +110,18 @@ export function AuthProvider({ children }) {
       reloadUser,
       applySession: start,
     }),
-    [state, login, register, logout, logoutEverywhere, forget, setUser, reloadUser, start],
+    [
+      state,
+      login,
+      loginDemo,
+      register,
+      logout,
+      logoutEverywhere,
+      forget,
+      setUser,
+      reloadUser,
+      start,
+    ],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

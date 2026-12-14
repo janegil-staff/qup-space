@@ -20,6 +20,20 @@ const schema = z.object({
   EXPO_ACCESS_TOKEN: z.string().optional().default(''),
   /** Hour (UTC) after which the daily "due today" pushes go out. 6 = 07:00 in Oslo (winter). */
   DUE_REMINDER_HOUR_UTC: z.coerce.number().int().min(0).max(23).default(6),
+  /** Public demo: POST /auth/demo logs visitors in as the demo user; reset every night. */
+  DEMO_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  /** Hour (UTC) after which the demo data is rebuilt each day. 2 = 03:00 in Oslo (winter). */
+  DEMO_RESET_HOUR_UTC: z.coerce.number().int().min(0).max(23).default(2),
+  /** Password for the seeded users. Default demo1234 locally; random in production. */
+  SEED_PASSWORD: z.string().optional().default(''),
+  /** Let `npm run seed` use a database that isn't on this computer (put it in your local .env only). */
+  SEED_ALLOW_REMOTE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   PUSH_ENABLED: z
     .enum(['true', 'false'])
     .default('true')
@@ -61,6 +75,9 @@ export function productionWarnings(e = env) {
     warnings.push('CORS_ORIGINS only allows localhost: the web app will be blocked.');
   }
   if (local(e.MONGODB_URI)) warnings.push('MONGODB_URI points to a local database.');
+  if (e.SEED_ALLOW_REMOTE) {
+    warnings.push('SEED_ALLOW_REMOTE is on: keep it in your local .env only, not on the server.');
+  }
   if (e.COOKIE_SAMESITE === 'none' && e.corsOrigins.some((o) => o.startsWith('http://'))) {
     warnings.push('COOKIE_SAMESITE=none needs HTTPS origins in CORS_ORIGINS.');
   }

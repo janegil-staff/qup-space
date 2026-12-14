@@ -6,12 +6,13 @@ import { PhonePreview } from '@/components/marketing/PhonePreview';
 import { InboxShot, TaskShot } from '@/components/marketing/ProductShots';
 import { SiteFooter } from '@/components/marketing/SiteFooter';
 import { SiteHeader } from '@/components/marketing/SiteHeader';
+import { TryDemoButton } from '@/components/TryDemoButton';
 import { SITE_NAME } from '@/lib/site';
 
 export const metadata = {
   title: { absolute: `${SITE_NAME}: a shared board for small teams` },
   description:
-    'Qup Space is a shared board for small teams. When someone moves a task, everyone sees it land, on the web and on their phone. Free during the beta.',
+    'Qup Space is a shared board for small teams. When someone moves a task, everyone sees it land, on the web and on their phone. Free to use.',
   alternates: { canonical: '/' },
 };
 
@@ -82,7 +83,7 @@ const steps = [
 const faqs = [
   {
     q: 'What does it cost?',
-    a: 'Nothing while Qup Space is in beta, and you do not need a card to sign up. If paid plans come later, there will still be a free plan, and you will hear about it well in advance.',
+    a: 'Nothing. Qup Space is free to use, with no paid plans and no card needed to sign up.',
   },
   {
     q: 'Who is it for?',
@@ -134,6 +135,7 @@ export default function LandingPage() {
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-3">
                 <PrimaryButton href="/register">Create a free workspace</PrimaryButton>
+                <TryDemoButton className="h-12 px-5 text-[15px]" />
                 <Link
                   href="/login"
                   className="inline-flex h-12 items-center rounded-xl px-5 text-[15px] font-medium text-haze transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-iris-soft"
@@ -141,7 +143,7 @@ export default function LandingPage() {
                   Log in
                 </Link>
               </div>
-              <p className="mt-5 text-sm text-haze-dim">Free during the beta. No card needed.</p>
+              <p className="mt-5 text-sm text-haze-dim">Free to use. No card needed.</p>
             </div>
 
             <div className="relative lg:-mr-8 xl:-mr-20">
@@ -270,7 +272,12 @@ export default function LandingPage() {
               Give your team one calm place to plan.
             </h2>
             <div className="mt-10">
-              <PrimaryButton href="/register">Create a free workspace</PrimaryButton>
+              <div className="flex flex-wrap gap-3">
+                <PrimaryButton href="/register">Create a free workspace</PrimaryButton>
+                <TryDemoButton className="h-12 px-5 text-[15px]">
+                  Look around the demo first
+                </TryDemoButton>
+              </div>
             </div>
           </div>
         </section>

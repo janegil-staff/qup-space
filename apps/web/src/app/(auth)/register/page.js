@@ -29,10 +29,7 @@ function RegisterForm() {
 
   return (
     <>
-      <AuthHeading
-        title="Create your account"
-        subtitle="Free for small teams. No credit card needed."
-      />
+      <AuthHeading title="Create your account" subtitle="Free for small teams. No card needed." />
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
         <FormError>{formError}</FormError>
         <Field label="Full name" htmlFor="name" error={errors.name}>

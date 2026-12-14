@@ -13,6 +13,7 @@ import * as members from '../controllers/memberController.js';
 import * as search from '../controllers/searchController.js';
 import * as tasks from '../controllers/taskController.js';
 import * as workspaces from '../controllers/workspaceController.js';
+import { blockDemo } from '../middleware/demoGuard.js';
 import { inviteLimiter, searchLimiter } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
@@ -35,9 +36,15 @@ router.patch(
   validate(updateWorkspaceSchema),
   workspaces.update,
 );
-router.delete('/:workspaceId', requireWorkspace('owner'), workspaces.remove);
+router.delete(
+  '/:workspaceId',
+  blockDemo('delete workspaces'),
+  requireWorkspace('owner'),
+  workspaces.remove,
+);
 router.post(
   '/:workspaceId/transfer-ownership',
+  blockDemo('give workspaces away'),
   requireWorkspace('owner'),
   validate(transferOwnershipSchema),
   workspaces.transferOwnership,
@@ -50,12 +57,18 @@ router.patch(
   validate(updateMemberRoleSchema),
   members.updateRole,
 );
-router.delete('/:workspaceId/members/:userId', requireWorkspace('guest'), members.remove);
+router.delete(
+  '/:workspaceId/members/:userId',
+  blockDemo('remove people'),
+  requireWorkspace('guest'),
+  members.remove,
+);
 
 router.get('/:workspaceId/invites', requireWorkspace('admin'), invites.list);
 router.post(
   '/:workspaceId/invites',
   inviteLimiter,
+  blockDemo('send invites (they go out as real emails)'),
   requireWorkspace('admin'),
   validate(inviteMemberSchema),
   invites.create,

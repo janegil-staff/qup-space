@@ -43,8 +43,19 @@ The teammates (`ida@demo.qupspace.com`, `jonas@…`, `sara@…`, `emil@…`, `no
 - Due dates and history are placed around today, so the data always looks current.
 - It only touches the demo users and their workspaces; your own accounts stay as they are.
 - It refuses to run against a database that isn't on your computer, unless you add
-  `--allow-remote` (for a demo account on the live site). Set `SEED_PASSWORD` to use
-  another password there.
+  `--allow-remote` or put `SEED_ALLOW_REMOTE=true` in your local `apps/api/.env` (never on the
+  server). Set `SEED_PASSWORD` to use another password.
+
+### Public demo
+
+With `DEMO_ENABLED=true` on the API, `POST /api/v1/auth/demo` logs anyone in as the demo user
+without a password, and the API rebuilds the demo data once a night after `DEMO_RESET_HOUR_UTC`.
+`NEXT_PUBLIC_DEMO_ENABLED=true` (web) and `EXPO_PUBLIC_DEMO_ENABLED=true` (mobile) show the
+**Try the demo** buttons; the user object has `demo: true`, and the apps show a banner. Actions
+that would spoil the demo for the next visitor or send email are blocked with
+`403 DEMO_READ_ONLY` (see `src/middleware/demoGuard.js`). Setup for production is in
+[docs/DEPLOY.md](docs/DEPLOY.md#public-demo-account).
+
 - The content lives in `apps/api/src/seed/content.js`; `demoData.js` turns it into documents and
   `tests/seed-unit.test.js` checks them against the real models.
 
@@ -419,9 +430,11 @@ builds with EAS. CI runs in GitHub Actions (`.github/workflows/ci.yml`).
 4. ✅ Real-time updates and presence with Socket.IO
 5. ✅ Expo mobile app with push notifications
 6. ✅ Comments, activity history and inbox
-7. ✅ Landing page, privacy and terms, production deployment (free beta)
+7. ✅ Landing page, privacy and terms, production deployment
 8. ✅ Account settings: name, email, password, log out everywhere, data export, account deletion
 9. ✅ Search: ⌘K command palette on web, search screen on mobile
 10. ✅ List and calendar views (web), Board · List · Dates on mobile
 11. ✅ @mentions in comments, with their own notification setting
-12. Paid plans with Stripe, when there are users who want more
+12. Public demo account ("Try the demo"), reset every night
+
+Qup Space is free to use: no paid plans or subscriptions are planned.
