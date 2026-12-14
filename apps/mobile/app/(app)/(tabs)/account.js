@@ -170,6 +170,7 @@ const KIND_LABELS = {
   assigned: 'Assigned to me',
   statusChanged: 'Status changes',
   comments: 'Comments',
+  mentions: 'Mentions',
   dueToday: 'Due today reminder',
 };
 

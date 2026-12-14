@@ -1,7 +1,7 @@
 // apps/api/src/seed/demoData.js
 // Builds the demo account as plain documents, one array per collection. No database access here,
 // so the whole thing can be checked in unit tests; run.js writes it to MongoDB.
-import { DEFAULT_STATUSES, PRIORITIES } from '@qup-space/shared';
+import { DEFAULT_STATUSES, PRIORITIES, mentionsToText } from '@qup-space/shared';
 import mongoose from 'mongoose';
 import { ORDER_STEP } from '../services/ordering.js';
 import { COMMENT_POOL, PEOPLE, WORKSPACES } from './content.js';
@@ -429,9 +429,17 @@ function buildComments({ task, opts, team, members, ref, out, r, now, inbox, maj
   const step = (stop - start) / (thread.length + 1);
   const involved = new Set([String(task.createdBy), ...task.assignees.map(String)]);
 
-  thread.forEach(([who, body], i) => {
+  thread.forEach(([who, raw], i) => {
     const author = ref(who);
     const createdAt = new Date(Math.min(start + step * (i + 1), now.getTime() - 60 * 1000));
+    // "@ida" → <@id> for people in the workspace, like the apps send it.
+    const mentioned = [];
+    const body = raw.replace(/@([a-z]+)\b/g, (match, key) => {
+      if (!members.includes(key)) return match;
+      const user = ref(key);
+      if (!mentioned.includes(user)) mentioned.push(user);
+      return `<@${user._id}>`;
+    });
     out.comments.push({
       _id: new mongoose.Types.ObjectId(),
       workspace: task.workspace,
@@ -439,18 +447,27 @@ function buildComments({ task, opts, team, members, ref, out, r, now, inbox, maj
       task: task._id,
       author: author._id,
       body,
+      mentions: mentioned.map((u) => u._id),
       editedAt: null,
       createdAt,
       updatedAt: createdAt,
     });
-    if (involved.has(String(maja._id)) && author._id !== maja._id) {
+
+    // Maja hears about it like the API would tell her: "mentioned you" wins over "commented".
+    const names = new Map(mentioned.map((u) => [String(u._id), u.name]));
+    const text = mentionsToText(body, (id) => names.get(id) ?? null);
+    const preview = text.length > 140 ? `${text.slice(0, 140)}…` : text;
+    const majaMentioned = mentioned.includes(maja);
+    if (author._id !== maja._id && (majaMentioned || involved.has(String(maja._id)))) {
       inbox.push({
         at: createdAt,
         workspace: task.workspace,
         actor: author._id,
-        type: 'comments',
-        title: `${author.name} commented on ${task.key}`,
-        body: body.length > 140 ? `${body.slice(0, 139)}…` : body,
+        type: majaMentioned ? 'mentions' : 'comments',
+        title: majaMentioned
+          ? `${author.name} mentioned you on ${task.key}`
+          : `${author.name} commented on ${task.key}`,
+        body: preview,
         data: taskData(task),
       });
     }

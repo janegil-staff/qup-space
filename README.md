@@ -311,13 +311,21 @@ the Android emulator needs `10.0.2.2`, and a real phone with Expo Go needs your 
 
 All under `/api/v1/workspaces/:workspaceId` (Bearer token). Guests can read and comment.
 
-| Method | Path                      | Body   | Result                                                                                |
-| ------ | ------------------------- | ------ | ------------------------------------------------------------------------------------- |
-| GET    | `/tasks/:taskId/comments` | –      | `{ comments }` oldest first, with `author`                                            |
-| POST   | `/tasks/:taskId/comments` | `body` | `201 { comment }`; notifies assignees, creator and earlier commenters                 |
-| PATCH  | `/comments/:commentId`    | `body` | your own comments only; sets `editedAt`                                               |
-| DELETE | `/comments/:commentId`    | –      | your own, or any as admin                                                             |
-| GET    | `/tasks/:taskId/activity` | –      | `{ activity }`: created, title, status, priority, assignees, due, labels, description |
+| Method | Path                      | Body   | Result                                                                                                |
+| ------ | ------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| GET    | `/tasks/:taskId/comments` | –      | `{ comments }` oldest first, with `author`                                                            |
+| POST   | `/tasks/:taskId/comments` | `body` | `201 { comment }` with `mentions: [{ id, name }]`; notifies assignees, creator and earlier commenters |
+| PATCH  | `/comments/:commentId`    | `body` | your own comments only; sets `editedAt`                                                               |
+| DELETE | `/comments/:commentId`    | –      | your own, or any as admin                                                                             |
+| GET    | `/tasks/:taskId/activity` | –      | `{ activity }`: created, title, status, priority, assignees, due, labels, description                 |
+
+**@mentions.** A comment body stores a mention as `<@userId>`; the apps show it as a highlighted
+"@Name" and turn "@Name" back into the token when you send. Type `@` in the comment box (web and
+mobile) to pick someone. The API keeps only mentions of workspace members, returns them as
+`mentions: [{ id, name }]`, and tells the people mentioned "X mentioned you on WEB-12" instead of the
+usual comment notification. Editing a comment only notifies people who were added. The helpers
+(`mentionIds`, `splitMentions`, `mentionsToText`, `textToMentions`, `mentionAtCursor`) live in
+`@qup-space/shared`.
 
 Activity stores names as they were (e.g. `{ type: 'status', data: { from: 'To do', to: 'Done' } }`),
 so history still reads correctly after columns or people are renamed. Task lists include `commentCount`.
@@ -342,15 +350,16 @@ The API sends pushes through [Expo's push service](https://docs.expo.dev/push-no
 | Someone assigns you a task               | the new assignees (not the person who assigned)                                         | `assigned`      |
 | A task you're on moves to another column | its assignees (not the person who moved it)                                             | `statusChanged` |
 | A task you're on is due today            | its assignees, once per day after `DUE_REMINDER_HOUR_UTC` (one summary push if several) | `dueToday`      |
+| Someone @mentions you in a comment       | the people mentioned (instead of the usual comment notification)                        | `mentions`      |
 
 Tapping a notification opens the task (or the Today screen for a summary), switching workspace if needed.
 
-| Method | Path                               | Body                      | Result                                                |
-| ------ | ---------------------------------- | ------------------------- | ----------------------------------------------------- |
-| POST   | `/api/v1/me/devices`               | `token, platform`         | save this device's Expo push token                    |
-| DELETE | `/api/v1/me/devices`               | `token`                   | forget it (the app does this on log out)              |
-| GET    | `/api/v1/me/notification-settings` | –                         | `{ settings: { assigned, statusChanged, dueToday } }` |
-| PATCH  | `/api/v1/me/notification-settings` | any of the three booleans | updated settings                                      |
+| Method | Path                               | Body                     | Result                                                                    |
+| ------ | ---------------------------------- | ------------------------ | ------------------------------------------------------------------------- |
+| POST   | `/api/v1/me/devices`               | `token, platform`        | save this device's Expo push token                                        |
+| DELETE | `/api/v1/me/devices`               | `token`                  | forget it (the app does this on log out)                                  |
+| GET    | `/api/v1/me/notification-settings` | –                        | `{ settings: { assigned, statusChanged, dueToday, comments, mentions } }` |
+| PATCH  | `/api/v1/me/notification-settings` | any of the five booleans | updated settings                                                          |
 
 Tokens that Expo reports as `DeviceNotRegistered` are deleted automatically. Pushes never slow down
 or fail the request that caused them.
@@ -414,4 +423,5 @@ builds with EAS. CI runs in GitHub Actions (`.github/workflows/ci.yml`).
 8. ✅ Account settings: name, email, password, log out everywhere, data export, account deletion
 9. ✅ Search: ⌘K command palette on web, search screen on mobile
 10. ✅ List and calendar views (web), Board · List · Dates on mobile
-11. Paid plans with Stripe, when there are users who want more
+11. ✅ @mentions in comments, with their own notification setting
+12. Paid plans with Stripe, when there are users who want more

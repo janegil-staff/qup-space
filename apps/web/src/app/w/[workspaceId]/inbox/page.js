@@ -24,6 +24,7 @@ const ICONS = {
   assigned: UserPlus,
   statusChanged: MoveRight,
   comments: MessageSquare,
+  mentions: AtSign,
   dueToday: CalendarClock,
 };
 

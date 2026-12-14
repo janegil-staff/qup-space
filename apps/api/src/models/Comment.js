@@ -10,6 +10,8 @@ const commentSchema = new mongoose.Schema(
     task: { type: ObjectId, ref: 'Task', required: true },
     author: { type: ObjectId, ref: 'User', required: true },
     body: { type: String, required: true, maxlength: 5000 },
+    /** People @mentioned in the body (members of the workspace when it was written). */
+    mentions: [{ type: ObjectId, ref: 'User' }],
     editedAt: { type: Date, default: null },
   },
   {

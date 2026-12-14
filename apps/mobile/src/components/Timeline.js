@@ -1,7 +1,14 @@
 // apps/mobile/src/components/Timeline.js
-import { hasRole } from '@qup-space/shared';
+import {
+  filterMentionable,
+  hasRole,
+  mentionAtCursor,
+  mentionsToText,
+  splitMentions,
+  textToMentions,
+} from '@qup-space/shared';
 import { SendHorizontal } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   ActionSheetIOS,
   Alert,
@@ -21,10 +28,11 @@ import {
   useComments,
   useDeleteComment,
   useEditComment,
+  useMembers,
 } from '../lib/queries';
 import { useCurrentWorkspace } from '../lib/workspace';
 import { colors, inputProps, radius, text } from '../theme';
-import { Avatar, priorityLabel } from './ui';
+import { Avatar, Button, priorityLabel } from './ui';
 
 const names = (list = []) => list.map((u) => u.name).join(', ');
 
@@ -56,11 +64,97 @@ function describe(item) {
   }
 }
 
-function Comment({ comment, workspaceId, taskId, isMine, canModerate }) {
+/** Comment text with <@id> tokens shown as highlighted @Name. */
+function Body({ comment, members, meId }) {
+  const names = new Map(members.map((m) => [m.id, m.name]));
+  for (const m of comment.mentions ?? []) names.set(m.id, m.name);
+  return (
+    <Text style={[text.body, { marginTop: 3, lineHeight: 21 }]}>
+      {splitMentions(comment.body).map((part, i) =>
+        part.mention ? (
+          <Text key={i} style={[s.mention, part.mention === meId && s.mentionMe]}>
+            @{names.get(part.mention) ?? 'someone'}
+          </Text>
+        ) : (
+          part.text
+        ),
+      )}
+    </Text>
+  );
+}
+
+/** People to suggest while typing "@query" before the cursor. Tap one to insert "@Name ". */
+function MentionSuggestions({ people, onPick }) {
+  if (!people.length) return null;
+  return (
+    <View style={s.suggestions}>
+      {people.map((p) => (
+        <Pressable
+          key={p.id}
+          onPress={() => onPick(p)}
+          style={({ pressed }) => [s.suggestion, pressed && { backgroundColor: colors.raised }]}
+        >
+          <Avatar user={p} size={26} ring={colors.card} />
+          <Text style={[text.body, { flex: 1 }]} numberOfLines={1}>
+            {p.name}
+          </Text>
+          {p.role === 'guest' && <Text style={text.tiny}>guest</Text>}
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** Text + cursor + picked people for a mention-aware TextInput. */
+function useMentionInput(people, initial = '', initialPicked = []) {
+  const [value, setValue] = useState(initial);
+  const [cursor, setCursor] = useState(null);
+  const [picked, setPicked] = useState(initialPicked);
+  const ref = useRef(null);
+  const at = cursor == null ? null : mentionAtCursor(value, cursor);
+  const suggestions = at ? filterMentionable(people, at.query, 5) : [];
+  const pick = (person) => {
+    const next = `${value.slice(0, at.start)}@${person.name} ${value.slice(cursor)}`;
+    setValue(next);
+    setCursor(at.start + person.name.length + 2);
+    setPicked((list) => [...list, person]);
+    ref.current?.focus(); // keep typing after the name
+  };
+  return {
+    value,
+    setValue,
+    suggestions,
+    pick,
+    encode: () => textToMentions(value.trim(), picked),
+    reset: (v = '', p = []) => {
+      setValue(v);
+      setPicked(p);
+      setCursor(null);
+    },
+    inputProps: {
+      ref,
+      value,
+      onChangeText: setValue,
+      onSelectionChange: (e) => setCursor(e.nativeEvent.selection.end),
+    },
+  };
+}
+
+function Comment({ comment, workspaceId, taskId, isMine, canModerate, members, meId }) {
   const edit = useEditComment(workspaceId, taskId);
   const remove = useDeleteComment(workspaceId, taskId);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(comment.body);
+  const draft = useMentionInput(members);
+
+  const startEditing = () => {
+    const names = new Map(members.map((m) => [m.id, m.name]));
+    for (const m of comment.mentions ?? []) names.set(m.id, m.name);
+    draft.reset(
+      mentionsToText(comment.body, (id) => names.get(id) ?? null),
+      comment.mentions ?? [],
+    );
+    setEditing(true);
+  };
 
   const confirmDelete = () =>
     Alert.alert('Delete comment?', undefined, [
@@ -70,10 +164,7 @@ function Comment({ comment, workspaceId, taskId, isMine, canModerate }) {
 
   const options = () => {
     if (!isMine && !canModerate) return;
-    const actions = [
-      ...(isMine ? [['Edit', () => setEditing(true)]] : []),
-      ['Delete', confirmDelete],
-    ];
+    const actions = [...(isMine ? [['Edit', startEditing]] : []), ['Delete', confirmDelete]];
     if (Platform.OS === 'ios') {
       ActionSheetIOS.showActionSheetWithOptions(
         {
@@ -96,7 +187,7 @@ function Comment({ comment, workspaceId, taskId, isMine, canModerate }) {
   };
 
   const save = () => {
-    const body = draft.trim();
+    const body = draft.encode();
     if (body && body !== comment.body) edit.mutate({ id: comment.id, body });
     setEditing(false);
   };
@@ -113,17 +204,22 @@ function Comment({ comment, workspaceId, taskId, isMine, canModerate }) {
           </Text>
         </View>
         {editing ? (
-          <TextInput
-            {...inputProps}
-            value={draft}
-            onChangeText={setDraft}
-            onBlur={save}
-            autoFocus
-            multiline
-            style={[text.body, { marginTop: 4, padding: 0 }]}
-          />
+          <>
+            <TextInput
+              {...inputProps}
+              {...draft.inputProps}
+              autoFocus
+              multiline
+              style={[text.body, { marginTop: 4, padding: 0 }]}
+            />
+            <MentionSuggestions people={draft.suggestions} onPick={draft.pick} />
+            <View style={s.editActions}>
+              <Button small variant="ghost" title="Cancel" onPress={() => setEditing(false)} />
+              <Button small title="Save" onPress={save} loading={edit.isPending} />
+            </View>
+          </>
         ) : (
-          <Text style={[text.body, { marginTop: 3, lineHeight: 21 }]}>{comment.body}</Text>
+          <Body comment={comment} members={members} meId={meId} />
         )}
       </Pressable>
     </View>
@@ -137,6 +233,7 @@ export function Timeline({ taskId }) {
   const { data: comments = [] } = useComments(workspaceId, taskId);
   const { data: activity = [] } = useActivity(workspaceId, taskId);
   const canModerate = workspace ? hasRole(workspace.role, 'admin') : false;
+  const { data: members = [] } = useMembers(workspaceId);
 
   const items = useMemo(
     () =>
@@ -165,6 +262,8 @@ export function Timeline({ taskId }) {
               taskId={taskId}
               isMine={item.author?.id === user.id}
               canModerate={canModerate}
+              members={members}
+              meId={user.id}
             />
           ) : (
             <View key={`a${item.id}`} style={s.activityRow}>
@@ -184,31 +283,40 @@ export function Timeline({ taskId }) {
   );
 }
 
-/** Comment box pinned to the bottom of the task screen. */
+/** Comment box pinned to the bottom of the task screen. Type "@" to mention someone. */
 export function Composer({ taskId }) {
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const { workspaceId } = useCurrentWorkspace();
   const add = useAddComment(workspaceId, taskId);
-  const [body, setBody] = useState('');
+  const { data: members = [] } = useMembers(workspaceId);
+  const people = useMemo(() => members.filter((m) => m.id !== user.id), [members, user.id]);
+  const draft = useMentionInput(people);
+  const body = draft.value;
 
   const send = async () => {
-    const value = body.trim();
+    const value = draft.encode();
     if (!value) return;
-    setBody('');
+    const typed = draft.value;
+    draft.reset();
     try {
       await add.mutateAsync(value);
     } catch {
-      setBody(value);
+      draft.setValue(typed);
     }
   };
 
   return (
     <View style={[s.composer, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      {draft.suggestions.length > 0 && (
+        <View style={s.suggestionsAbove}>
+          <MentionSuggestions people={draft.suggestions} onPick={draft.pick} />
+        </View>
+      )}
       <TextInput
-        value={body}
-        onChangeText={setBody}
+        {...draft.inputProps}
         {...inputProps}
-        placeholder="Write a comment…"
+        placeholder="Write a comment… (@ to mention)"
         multiline
         style={s.input}
       />
@@ -238,6 +346,25 @@ const s = StyleSheet.create({
     paddingVertical: 9,
   },
   author: { fontSize: 14, fontWeight: '700', color: colors.text },
+  editActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 10 },
+  mention: { color: colors.brandText, fontWeight: '600' },
+  mentionMe: { color: colors.text, backgroundColor: 'rgba(109,94,252,0.3)' },
+  suggestions: {
+    marginTop: 8,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    overflow: 'hidden',
+  },
+  suggestionsAbove: { position: 'absolute', left: 14, right: 14, bottom: '100%', marginBottom: 4 },
+  suggestion: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',

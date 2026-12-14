@@ -38,9 +38,14 @@ export function notifyStatusChanged({ actor, task, status, workspaceId }) {
   );
 }
 
-/** Push to everyone involved in a task (assignees, creator, earlier commenters) except the author. */
-export function notifyCommented({ actor, task, comment, participantIds, workspaceId }) {
-  const preview = comment.body.length > 140 ? `${comment.body.slice(0, 140)}…` : comment.body;
+const previewOf = (text) => (text.length > 140 ? `${text.slice(0, 140)}…` : text);
+
+/**
+ * Push to everyone involved in a task (assignees, creator, earlier commenters) except the author.
+ * `text` is the comment with mentions written out as "@Name".
+ */
+export function notifyCommented({ actor, task, text, participantIds, workspaceId }) {
+  const preview = previewOf(text);
   return notifyUsers(
     participantIds,
     {
@@ -49,6 +54,19 @@ export function notifyCommented({ actor, task, comment, participantIds, workspac
       data: taskData(task, workspaceId),
     },
     { setting: 'comments', exclude: actor._id ?? actor.id, actorId: actor._id ?? actor.id },
+  );
+}
+
+/** Tell people they were @mentioned in a comment (never the author). */
+export function notifyMentioned({ actor, task, text, mentionedIds, workspaceId }) {
+  return notifyUsers(
+    mentionedIds,
+    {
+      title: `${actor.name} mentioned you on ${task.key}`,
+      body: previewOf(text),
+      data: taskData(task, workspaceId),
+    },
+    { setting: 'mentions', exclude: actor._id ?? actor.id, actorId: actor._id ?? actor.id },
   );
 }
 

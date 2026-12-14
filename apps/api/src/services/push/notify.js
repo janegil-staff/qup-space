@@ -16,7 +16,7 @@ export const sentPushes = [];
  *
  * @param {string[]} userIds
  * @param {{ title: string, body: string, data?: object }} message
- * @param {{ setting: 'assigned' | 'statusChanged' | 'dueToday' | 'comments', exclude?: string, actorId?: string }} options
+ * @param {{ setting: 'assigned' | 'statusChanged' | 'dueToday' | 'comments' | 'mentions', exclude?: string, actorId?: string }} options
  * @returns number of pushes sent
  */
 export async function notifyUsers(userIds, message, { setting, exclude, actorId } = {}) {

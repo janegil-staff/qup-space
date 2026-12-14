@@ -11,7 +11,7 @@ const notificationSchema = new mongoose.Schema(
     actor: { type: ObjectId, ref: 'User', default: null },
     type: {
       type: String,
-      enum: ['assigned', 'statusChanged', 'comments', 'dueToday'],
+      enum: ['assigned', 'statusChanged', 'comments', 'mentions', 'dueToday'],
       required: true,
     },
     title: { type: String, required: true },

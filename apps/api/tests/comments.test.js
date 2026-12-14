@@ -8,7 +8,7 @@ import { Notification } from '../src/models/Notification.js';
 import { sentEmails } from '../src/services/emailService.js';
 import { sentPushes } from '../src/services/push/notify.js';
 import { clearDb, startDb, stopDb } from './helpers/db.js';
-import { WS, team } from './helpers/team.js';
+import { WS, signUp, team } from './helpers/team.js';
 
 const app = createApp();
 
@@ -97,6 +97,77 @@ describe('comments', () => {
     await gus.post(`${taskUrl}/comments`, { body: 'Me too' });
     inbox = await Notification.find({});
     expect(inbox.map((n) => String(n.user)).sort()).toEqual([kari.user.id, owner.user.id].sort());
+  });
+});
+
+describe('mentions', () => {
+  const token = (person) => `<@${person.user.id}>`;
+
+  it('stores mentions of members, ignores strangers and returns names', async () => {
+    const { owner, kari, taskUrl } = await setup();
+    const stranger = await signUp(app, 'Stranger');
+    const res = await owner.post(`${taskUrl}/comments`, {
+      body: `Ping ${token(kari)} and ${token(stranger)}`,
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.comment.mentions).toEqual([{ id: kari.user.id, name: 'Kari' }]);
+    expect(res.body.comment.body).toBe(`Ping ${token(kari)} and ${token(stranger)}`);
+
+    const list = await owner.get(`${taskUrl}/comments`);
+    expect(list.body.comments[0].mentions).toEqual([{ id: kari.user.id, name: 'Kari' }]);
+  });
+
+  it('tells mentioned people once, with names in the preview', async () => {
+    const { owner, kari, gus, taskUrl } = await setup();
+    await Notification.deleteMany({});
+
+    // Kari is assigned (would normally get "commented on"); Gus isn't involved at all.
+    await owner.post(`${taskUrl}/comments`, { body: `${token(kari)} ${token(gus)} have a look` });
+    const inbox = await Notification.find({}).sort({ user: 1 });
+    expect(inbox).toHaveLength(2);
+    for (const n of inbox) {
+      expect(n).toMatchObject({
+        type: 'mentions',
+        title: 'Owner mentioned you on WEB-1',
+        body: '@Kari @Gus have a look',
+      });
+    }
+    expect(inbox.map((n) => String(n.user)).sort()).toEqual([kari.user.id, gus.user.id].sort());
+  });
+
+  it('does not notify the author for mentioning themselves', async () => {
+    const { owner, taskUrl } = await setup();
+    await Notification.deleteMany({});
+    await owner.post(`${taskUrl}/comments`, { body: `Note to self ${token(owner)}` });
+    const mine = await Notification.find({ user: owner.user.id });
+    expect(mine).toHaveLength(0);
+  });
+
+  it('only notifies people added when a comment is edited', async () => {
+    const { owner, kari, gus, base, taskUrl } = await setup();
+    const created = await owner.post(`${taskUrl}/comments`, { body: `Hi ${token(kari)}` });
+    await Notification.deleteMany({});
+
+    const edited = await owner.patch(`${base}/comments/${created.body.comment.id}`, {
+      body: `Hi ${token(kari)} and ${token(gus)}`,
+    });
+    expect(edited.status).toBe(200);
+    expect(edited.body.comment.mentions.map((m) => m.id)).toEqual([kari.user.id, gus.user.id]);
+    const inbox = await Notification.find({});
+    expect(inbox.map((n) => String(n.user))).toEqual([gus.user.id]);
+    expect(inbox[0].type).toBe('mentions');
+  });
+
+  it('can be turned off for push, but still lands in the inbox', async () => {
+    const { owner, kari, taskUrl } = await setup();
+    await kari.patch('/api/v1/me/notification-settings', { mentions: false });
+    await kari.post('/api/v1/me/devices', { token: 'ExponentPushToken[kari]', platform: 'ios' });
+    await Notification.deleteMany({});
+    sentPushes.length = 0;
+
+    await owner.post(`${taskUrl}/comments`, { body: `${token(kari)} quick one` });
+    expect(await Notification.countDocuments({ user: kari.user.id, type: 'mentions' })).toBe(1);
+    expect(sentPushes.filter((p) => p.userId === kari.user.id)).toHaveLength(0);
   });
 });
 

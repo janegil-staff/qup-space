@@ -26,7 +26,7 @@ export const PEOPLE = [
  *   a:  assignee keys
  *   due: days from today (negative = overdue); null = no date
  *   sub: subtask titles; a leading "x " marks one as done
- *   c:  comments as [authorKey, text]
+ *   c:  comments as [authorKey, text]; "@ida" in the text becomes a real @mention
  */
 export const WORKSPACES = [
   {
@@ -63,9 +63,9 @@ export const WORKSPACES = [
               d: 'Three plans side by side, the free plan first. Keep it short enough to read on a phone without scrolling twice.',
               sub: ['x Draft the copy', 'Compare-plans table', 'Review with Nora'],
               c: [
-                ['nora', 'I moved the free plan to the left, it reads better.'],
+                ['nora', '@maja I moved the free plan to the left, it reads better.'],
                 ['maja', 'Agree. Can we add the FAQ under it?'],
-                ['nora', 'Done, three questions for now.'],
+                ['nora', 'Done, three questions for now. @ida can you check it on mobile?'],
               ],
             },
           ],
@@ -272,8 +272,9 @@ export const WORKSPACES = [
               a: ['amir'],
               due: -1,
               c: [
-                ['emil', 'Happens on my Pixel 4 every time.'],
+                ['emil', 'Happens on my Pixel 4 every time. @amir can you look?'],
                 ['amir', 'Looking at it now.'],
+                ['emil', '@maja should we hold the TestFlight build until this is fixed?'],
               ],
             },
           ],
@@ -397,7 +398,8 @@ export const WORKSPACES = [
               due: 0,
               c: [
                 ['emil', 'Only for customers in Sweden, 25% instead of 0% reverse charge.'],
-                ['ida', 'Found it, the country code was missing.'],
+                ['ida', 'Found it, the country code was missing. @emil can you tell the customer?'],
+                ['emil', 'Done. @maja we should refund the difference, ok?'],
               ],
             },
           ],
@@ -469,6 +471,7 @@ export const WORKSPACES = [
               a: ['ida'],
               due: 6,
               d: 'Small and paid. Two hours at most. A form with validation and one API call.',
+              c: [['ida', '@maja does two hours feel right to you?']],
             },
           ],
           [

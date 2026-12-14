@@ -1,13 +1,14 @@
 // apps/web/src/components/board/TaskTimeline.js
 'use client';
 
-import { hasRole } from '@qup-space/shared';
+import { hasRole, mentionsToText, textToMentions } from '@qup-space/shared';
 import clsx from 'clsx';
 import { MoreHorizontal, Pencil, SendHorizontal, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Menu, MenuItem } from '../ui/Menu';
+import { CommentBody, MentionTextarea } from './Mentions';
 import { PRIORITY_META } from '../ui/Priority';
 import { useAuth } from '@/lib/auth';
 import { formatDue, timeAgo } from '@/lib/format';
@@ -17,8 +18,15 @@ import {
   useComments,
   useDeleteComment,
   useEditComment,
+  useMembers,
   useWorkspace,
 } from '@/lib/queries';
+
+/** People you can @mention: everyone in the workspace except yourself. */
+function useMentionable(workspaceId, meId) {
+  const { data: members = [] } = useMembers(workspaceId);
+  return useMemo(() => members.filter((m) => m.id !== meId), [members, meId]);
+}
 
 const names = (list) => list.map((u) => u.name).join(', ');
 
@@ -75,14 +83,24 @@ function ActivityLine({ item }) {
   );
 }
 
-function CommentItem({ comment, workspaceId, taskId, canModerate, isMine }) {
+function CommentItem({ comment, workspaceId, taskId, canModerate, isMine, meId, members }) {
   const edit = useEditComment(workspaceId, taskId);
   const remove = useDeleteComment(workspaceId, taskId);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(comment.body);
+  const [draft, setDraft] = useState('');
+  const [picked, setPicked] = useState([]);
+
+  // Edit as "@Name" text; the people already mentioned stay mentioned.
+  const startEditing = () => {
+    const known = new Map(members.map((m) => [m.id, m.name]));
+    for (const m of comment.mentions ?? []) known.set(m.id, m.name);
+    setDraft(mentionsToText(comment.body, (id) => known.get(id) ?? null));
+    setPicked(comment.mentions ?? []);
+    setEditing(true);
+  };
 
   const save = async () => {
-    const body = draft.trim();
+    const body = textToMentions(draft.trim(), picked);
     if (body && body !== comment.body) await edit.mutateAsync({ id: comment.id, body });
     setEditing(false);
   };
@@ -115,7 +133,7 @@ function CommentItem({ comment, workspaceId, taskId, canModerate, isMine }) {
                 )}
               >
                 {isMine && (
-                  <MenuItem icon={Pencil} onClick={() => setEditing(true)}>
+                  <MenuItem icon={Pencil} onClick={startEditing}>
                     Edit
                   </MenuItem>
                 )}
@@ -132,10 +150,12 @@ function CommentItem({ comment, workspaceId, taskId, canModerate, isMine }) {
         </div>
         {editing ? (
           <div className="mt-2 space-y-2">
-            <textarea
+            <MentionTextarea
               autoFocus
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={setDraft}
+              people={members}
+              onPick={(p) => setPicked((list) => [...list, p])}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save();
                 if (e.key === 'Escape') setEditing(false);
@@ -152,9 +172,12 @@ function CommentItem({ comment, workspaceId, taskId, canModerate, isMine }) {
             </div>
           </div>
         ) : (
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-fg-2">
-            {comment.body}
-          </p>
+          <CommentBody
+            body={comment.body}
+            mentions={comment.mentions}
+            members={members}
+            meId={meId}
+          />
         )}
       </div>
     </li>
@@ -168,6 +191,7 @@ export function TaskTimeline({ workspaceId, taskId }) {
   const { data: comments = [] } = useComments(workspaceId, taskId);
   const { data: activity = [] } = useActivity(workspaceId, taskId);
   const canModerate = workspace ? hasRole(workspace.role, 'admin') : false;
+  const { data: members = [] } = useMembers(workspaceId);
 
   const items = useMemo(
     () =>
@@ -196,6 +220,8 @@ export function TaskTimeline({ workspaceId, taskId }) {
               taskId={taskId}
               isMine={item.author?.id === user?.id}
               canModerate={canModerate}
+              meId={user?.id}
+              members={members}
             />
           ) : (
             <ActivityLine key={`a${item.id}`} item={item} />
@@ -206,29 +232,34 @@ export function TaskTimeline({ workspaceId, taskId }) {
   );
 }
 
-/** Sticky comment box at the bottom of the drawer. Ctrl/⌘ + Enter sends. */
+/** Sticky comment box at the bottom of the drawer. Ctrl/⌘ + Enter sends; "@" mentions someone. */
 export function CommentComposer({ workspaceId, taskId }) {
   const { user } = useAuth();
   const add = useAddComment(workspaceId, taskId);
+  const people = useMentionable(workspaceId, user?.id);
   const [body, setBody] = useState('');
+  const [picked, setPicked] = useState([]);
 
   const send = async () => {
     const text = body.trim();
     if (!text) return;
-    await add.mutateAsync(text);
+    await add.mutateAsync(textToMentions(text, picked));
     setBody('');
+    setPicked([]);
   };
 
   return (
     <div className="flex items-end gap-3 border-t border-line bg-panel px-6 py-3">
       <Avatar user={user} size="md" className="ring-0" />
       <div className="relative flex-1">
-        <textarea
+        <MentionTextarea
           value={body}
           rows={1}
-          onChange={(e) => setBody(e.target.value)}
+          onChange={setBody}
+          people={people}
+          onPick={(p) => setPicked((list) => [...list, p])}
           onKeyDown={(e) => e.key === 'Enter' && (e.metaKey || e.ctrlKey) && send()}
-          placeholder="Write a comment…"
+          placeholder="Write a comment… (@ to mention)"
           className={clsx(
             'block max-h-40 min-h-10 w-full resize-none rounded-xl border-0 bg-white/[.03] py-2.5 pl-3.5 pr-11 text-sm ring-1 ring-line [field-sizing:content] placeholder:text-fg-3 focus:bg-raised focus:outline-none focus:ring-2 focus:ring-iris-soft',
           )}

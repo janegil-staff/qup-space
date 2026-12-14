@@ -92,7 +92,10 @@ describe('demo data', () => {
         expect(role).not.toBe('guest');
       }
     }
-    for (const c of data.comments) expect(roles.has(`${c.workspace}:${c.author}`)).toBe(true);
+    for (const c of data.comments) {
+      expect(roles.has(`${c.workspace}:${c.author}`)).toBe(true);
+      for (const m of c.mentions ?? []) expect(roles.has(`${c.workspace}:${m}`)).toBe(true);
+    }
     for (const a of data.activities) expect(roles.has(`${a.workspace}:${a.actor}`)).toBe(true);
   });
 
@@ -124,8 +127,21 @@ describe('demo data', () => {
     expect(inbox.every((n) => n.user === maja._id)).toBe(true);
     expect(inbox.filter((n) => !n.readAt)).toHaveLength(7);
     expect(new Set(inbox.map((n) => n.type))).toEqual(
-      new Set(['assigned', 'statusChanged', 'comments', 'dueToday']),
+      new Set(['assigned', 'statusChanged', 'comments', 'mentions', 'dueToday']),
     );
+  });
+
+  it('turns @names in comments into real mentions', () => {
+    const withMentions = data.comments.filter((c) => c.mentions?.length);
+    expect(withMentions.length).toBeGreaterThanOrEqual(5);
+    for (const c of withMentions) {
+      expect(c.body).toMatch(/<@[a-f0-9]{24}>/);
+      expect(c.body).not.toMatch(/(^|\s)@[a-z]+\b/);
+    }
+    const mentionNote = data.notifications.find((n) => n.type === 'mentions');
+    expect(mentionNote.title).toMatch(/mentioned you on [A-Z]+-\d+/);
+    expect(mentionNote.body).toMatch(/@Maja Lund/);
+    expect(mentionNote.body).not.toMatch(/<@/);
   });
 
   it('archives the offsite project with everything done', () => {
