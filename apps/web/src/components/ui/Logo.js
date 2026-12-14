@@ -8,8 +8,8 @@ export function LogoMark({ className }) {
     <svg viewBox="0 0 32 32" className={clsx('h-8 w-8', className)} aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6366f1" />
-          <stop offset="1" stopColor="#4338ca" />
+          <stop offset="0" stopColor="#7d70ff" />
+          <stop offset="1" stopColor="#5a4be8" />
         </linearGradient>
       </defs>
       <rect width="32" height="32" rx="9" fill={`url(#${id})`} />

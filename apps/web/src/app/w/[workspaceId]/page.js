@@ -25,29 +25,27 @@ import { useMyTasks, useProjects, useWorkspace } from '@/lib/queries';
 
 function Stat({ icon: Icon, label, value, tone }) {
   const tones = {
-    brand: 'bg-brand-50 text-brand-600',
-    amber: 'bg-amber-50 text-amber-600',
-    red: 'bg-red-50 text-red-600',
-    green: 'bg-emerald-50 text-emerald-600',
+    brand: 'bg-iris/15 text-iris-soft',
+    amber: 'bg-amber-500/10 text-amber-400',
+    red: 'bg-red-500/10 text-red-400',
+    green: 'bg-emerald-500/10 text-emerald-400',
   };
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-200/70 sm:p-5">
+    <div className="rounded-2xl bg-panel p-4 shadow-lift ring-1 ring-line sm:p-5">
       <div className="flex items-center justify-between">
-        <span className="text-[13px] text-slate-500 sm:text-sm">{label}</span>
+        <span className="text-[13px] text-fg-3 sm:text-sm">{label}</span>
         <span className={clsx('flex h-8 w-8 items-center justify-center rounded-lg', tones[tone])}>
           <Icon className="h-4 w-4" />
         </span>
       </div>
-      <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
-        {value}
-      </p>
+      <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-fg">{value}</p>
     </div>
   );
 }
 
 function Progress({ value, color }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[.06]">
       <div
         className="h-full rounded-full transition-all"
         style={{ width: `${value}%`, background: color }}
@@ -103,7 +101,7 @@ export default function WorkspaceHome() {
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <section>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">My tasks</h2>
+            <h2 className="mb-3 text-sm font-semibold text-fg">My tasks</h2>
             {myTasks.length === 0 ? (
               <EmptyState
                 icon={Inbox}
@@ -111,21 +109,19 @@ export default function WorkspaceHome() {
                 description="Tasks assigned to you across all projects show up here."
               />
             ) : (
-              <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-slate-200/70">
+              <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-panel shadow-lift ring-1 ring-line">
                 {myTasks.slice(0, 12).map((t) => (
                   <li key={t.id}>
                     <Link
                       href={`/w/${workspaceId}/projects/${t.project.id}?task=${t.id}`}
-                      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50"
+                      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/[.04]"
                     >
                       <PriorityIcon priority={t.priority} />
-                      <span className="hidden w-16 shrink-0 font-mono text-xs text-slate-400 sm:block">
+                      <span className="hidden w-16 shrink-0 font-mono text-xs text-fg-3 sm:block">
                         {t.key}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-sm text-slate-800">
-                        {t.title}
-                      </span>
-                      <span className="hidden items-center gap-1.5 text-xs text-slate-500 sm:flex">
+                      <span className="min-w-0 flex-1 truncate text-sm text-fg">{t.title}</span>
+                      <span className="hidden items-center gap-1.5 text-xs text-fg-3 sm:flex">
                         <span
                           className="h-2 w-2 rounded-[3px]"
                           style={{ background: t.project.color }}
@@ -136,7 +132,7 @@ export default function WorkspaceHome() {
                         <span
                           className={clsx(
                             'shrink-0 text-right text-xs tabular-nums sm:w-20',
-                            isOverdue(t.dueDate) ? 'font-medium text-red-600' : 'text-slate-500',
+                            isOverdue(t.dueDate) ? 'font-medium text-red-400' : 'text-fg-3',
                           )}
                         >
                           {formatDue(t.dueDate)}
@@ -150,7 +146,7 @@ export default function WorkspaceHome() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Projects</h2>
+            <h2 className="mb-3 text-sm font-semibold text-fg">Projects</h2>
             {projects.length === 0 ? (
               <EmptyState
                 icon={FolderKanban}
@@ -174,7 +170,7 @@ export default function WorkspaceHome() {
                     <Link
                       key={p.id}
                       href={`/w/${workspaceId}/projects/${p.id}`}
-                      className="group rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-200/70 transition hover:-translate-y-0.5 hover:shadow-pop"
+                      className="group rounded-2xl bg-panel p-4 shadow-lift ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-float"
                     >
                       <div className="flex items-center gap-3">
                         <span
@@ -184,10 +180,10 @@ export default function WorkspaceHome() {
                           {p.key.slice(0, 2)}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold text-slate-900">
+                          <span className="block truncate text-sm font-semibold text-fg">
                             {p.name}
                           </span>
-                          <span className="block text-xs text-slate-500">
+                          <span className="block text-xs text-fg-3">
                             {p.taskCount.total} task{p.taskCount.total === 1 ? '' : 's'} · {pct}%
                             done
                           </span>

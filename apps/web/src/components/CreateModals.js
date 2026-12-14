@@ -56,7 +56,7 @@ export function CreateProjectModal({ workspaceId, open, onClose }) {
                 onClick={() => setValues((v) => ({ ...v, color: c }))}
                 className={clsx(
                   'flex h-7 w-7 items-center justify-center rounded-full ring-offset-2 transition',
-                  values.color === c && 'ring-2 ring-slate-400',
+                  values.color === c && 'ring-2 ring-fg-4',
                 )}
                 style={{ background: c }}
                 aria-label={`Colour ${c}`}

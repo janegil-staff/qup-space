@@ -20,7 +20,7 @@ function WorkspaceBadge({ workspace, size = 'md' }) {
         'flex shrink-0 items-center justify-center rounded-lg font-semibold text-white',
         size === 'md' ? 'h-8 w-8 text-sm' : 'h-6 w-6 text-[11px]',
       )}
-      style={{ background: workspace?.color ?? '#4f46e5' }}
+      style={{ background: workspace?.color ?? '#6d5efc' }}
     >
       {workspace?.name?.[0]?.toUpperCase() ?? '·'}
     </span>
@@ -46,28 +46,28 @@ function WorkspaceSwitcher({ workspaceId, onCreate }) {
             <span className="block truncate text-sm font-semibold text-white">
               {current?.name ?? '…'}
             </span>
-            <span className="block text-xs text-ink-400">
+            <span className="block text-xs text-fg-3">
               {current
                 ? `${current.role[0].toUpperCase()}${current.role.slice(1)} · ${current.memberCount} member${current.memberCount === 1 ? '' : 's'}`
                 : ' '}
             </span>
           </span>
-          <ChevronsUpDown className="h-4 w-4 text-ink-400" />
+          <ChevronsUpDown className="h-4 w-4 text-fg-3" />
         </button>
       )}
     >
-      <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-400">
+      <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wider text-fg-3">
         Workspaces
       </p>
       {workspaces.map((w) => (
         <button
           key={w.id}
           onClick={() => router.push(`/w/${w.id}`)}
-          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-ink-300 hover:bg-white/5 hover:text-white"
+          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-fg-2 hover:bg-white/5 hover:text-white"
         >
           <WorkspaceBadge workspace={w} size="sm" />
           <span className="flex-1 truncate">{w.name}</span>
-          {w.id === workspaceId && <Check className="h-4 w-4 text-brand-500" />}
+          {w.id === workspaceId && <Check className="h-4 w-4 text-iris-soft" />}
         </button>
       ))}
       <div className="my-1.5 h-px bg-white/10" />
@@ -84,13 +84,13 @@ function NavLink({ href, icon: Icon, active, children, badge }) {
       href={href}
       className={clsx(
         'flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
-        active ? 'bg-white/10 text-white' : 'text-ink-300 hover:bg-white/5 hover:text-white',
+        active ? 'bg-white/10 text-white' : 'text-fg-2 hover:bg-white/5 hover:text-white',
       )}
     >
       <Icon className="h-4 w-4" />
       <span className="flex-1">{children}</span>
       {badge > 0 && (
-        <span className="min-w-5 rounded-full bg-brand-600 px-1.5 text-center text-[11px] font-semibold leading-5 text-white">
+        <span className="min-w-5 rounded-full bg-iris px-1.5 text-center text-[11px] font-semibold leading-5 text-white">
           {badge > 99 ? '99+' : badge}
         </span>
       )}
@@ -112,7 +112,7 @@ export function Sidebar({ workspaceId, onNavigate }) {
 
   return (
     <nav
-      className="flex h-full w-64 flex-col bg-ink-950 px-3 py-3"
+      className="flex h-full w-64 flex-col bg-night-deep px-3 py-3"
       onClick={(e) => e.target.closest('a') && onNavigate?.()}
     >
       <WorkspaceSwitcher workspaceId={workspaceId} onCreate={() => setCreatingWorkspace(true)} />
@@ -135,13 +135,11 @@ export function Sidebar({ workspaceId, onNavigate }) {
       </div>
 
       <div className="mt-7 flex items-center justify-between px-2.5">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-ink-400">
-          Projects
-        </span>
+        <span className="text-[11px] font-medium uppercase tracking-wider text-fg-3">Projects</span>
         {canCreate && (
           <button
             onClick={() => setCreatingProject(true)}
-            className="rounded-md p-1 text-ink-400 hover:bg-white/10 hover:text-white"
+            className="rounded-md p-1 text-fg-3 hover:bg-white/10 hover:text-white"
             aria-label="New project"
           >
             <Plus className="h-4 w-4" />
@@ -159,9 +157,7 @@ export function Sidebar({ workspaceId, onNavigate }) {
               href={href}
               className={clsx(
                 'group flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors',
-                active
-                  ? 'bg-white/10 text-white'
-                  : 'text-ink-300 hover:bg-white/5 hover:text-white',
+                active ? 'bg-white/10 text-white' : 'text-fg-2 hover:bg-white/5 hover:text-white',
               )}
             >
               <span
@@ -169,19 +165,19 @@ export function Sidebar({ workspaceId, onNavigate }) {
                 style={{ background: p.color }}
               />
               <span className="flex-1 truncate">{p.name}</span>
-              <span className="text-xs tabular-nums text-ink-400 group-hover:text-ink-300">
+              <span className="text-xs tabular-nums text-fg-3 group-hover:text-fg-2">
                 {p.taskCount.total - p.taskCount.done || ''}
               </span>
             </Link>
           );
         })}
         {projects.length === 0 && (
-          <p className="px-2.5 py-2 text-[13px] leading-relaxed text-ink-400">
+          <p className="px-2.5 py-2 text-[13px] leading-relaxed text-fg-3">
             No projects yet.{' '}
             {canCreate && (
               <button
                 onClick={() => setCreatingProject(true)}
-                className="text-brand-500 hover:underline"
+                className="text-iris-soft hover:underline"
               >
                 Create one
               </button>
@@ -199,10 +195,10 @@ export function Sidebar({ workspaceId, onNavigate }) {
               onClick={toggle}
               className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-white/5"
             >
-              <Avatar user={user} size="md" className="ring-ink-950" />
+              <Avatar user={user} size="md" className="ring-night-deep" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-white">{user?.name}</span>
-                <span className="block truncate text-xs text-ink-400">{user?.email}</span>
+                <span className="block truncate text-xs text-fg-3">{user?.email}</span>
               </span>
               <LogoMark className="h-5 w-5 opacity-60" />
             </button>

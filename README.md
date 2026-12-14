@@ -198,10 +198,14 @@ with `subtaskCount: { total, done }`; use `?parentId=<id>` to list a task's subt
 - **Data:** TanStack Query hooks in `src/lib/queries.js`. Drag and drop updates the board
   immediately and sends `POST /tasks/:id/move`; on error the board reloads the real order.
 - **Validation:** forms use the same zod schemas as the API (`@qup-space/shared`).
-- **Design:** dark sidebar, light content, Geist font, indigo accent. Theme tokens are in `src/app/globals.css`.
-  The landing page and the auth pages use the darker "night" palette (`night-*`, `iris`, `haze`, `paper`).
-  Inside the auth layout, `<NightSurface>` (`src/components/ui/Surface.js`) switches `Button`, `Input`,
-  `Field` and `FormError` to their dark styles, so the forms need no extra props.
+- **Design:** one dark "night" palette across the landing page, auth pages and the app (deep indigo,
+  iris accent, Geist font, Bricolage Grotesque for big headlines). Tokens are in `src/app/globals.css`:
+  inside the app use the semantic ones — `bg-surface` (page), `bg-panel` (cards, bars, modals),
+  `bg-raised` (menus, focused inputs), `border-line` / `ring-line`, and `text-fg` → `text-fg-4` from
+  headings down to placeholders. `iris` / `text-iris-soft` is the accent.
+  `<NightSurface>` (`src/components/ui/Surface.js`) switches `Button`, `Input`, `Select`, `Field` and
+  `FormError` to their dark styles; the auth layout and the workspace layout both use it. Only the
+  privacy and terms pages are light.
 
 ### Pages
 

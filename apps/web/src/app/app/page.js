@@ -4,6 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { PageSpinner } from '@/components/ui/Spinner';
+import { NightSurface } from '@/components/ui/Surface';
 import { useAuth } from '@/lib/auth';
 import { LAST_WORKSPACE_KEY, useWorkspaces } from '@/lib/queries';
 
@@ -27,5 +28,11 @@ export default function Home() {
     router.replace(`/w/${target.id}`);
   }, [status, workspaces, router]);
 
-  return <PageSpinner />;
+  return (
+    <div className="app-night h-screen bg-surface">
+      <NightSurface>
+        <PageSpinner />
+      </NightSurface>
+    </div>
+  );
 }

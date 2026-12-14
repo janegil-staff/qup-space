@@ -15,8 +15,8 @@ export function LiveBadge() {
       className={clsx(
         'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset',
         live
-          ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-          : 'bg-amber-50 text-amber-700 ring-amber-200',
+          ? 'bg-emerald-500/10 text-emerald-300 ring-emerald-400/25'
+          : 'bg-amber-500/10 text-amber-300 ring-amber-400/25',
       )}
       title={live ? 'Changes from others appear instantly' : 'Trying to reconnect'}
     >
@@ -54,16 +54,16 @@ export function PresenceStack({ users, max = 4 }) {
         {shown.map((u) => (
           <span key={u.id} className="relative">
             <Avatar user={u} size="md" />
-            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-panel" />
           </span>
         ))}
         {others.length > max && (
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-medium text-slate-600 ring-2 ring-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[.06] text-xs font-medium text-fg-2 ring-2 ring-panel">
             +{others.length - max}
           </span>
         )}
       </div>
-      <span className="hidden text-[13px] text-slate-500 xl:inline">{label}</span>
+      <span className="hidden text-[13px] text-fg-3 xl:inline">{label}</span>
     </div>
   );
 }

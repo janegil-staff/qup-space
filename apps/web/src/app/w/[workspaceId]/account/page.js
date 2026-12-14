@@ -28,17 +28,15 @@ function Section({ title, description, danger = false, children }) {
   return (
     <section
       className={clsx(
-        'grid gap-6 rounded-2xl bg-white p-6 shadow-card ring-1 md:grid-cols-[220px_1fr] md:gap-10',
-        danger ? 'ring-red-200' : 'ring-slate-200/70',
+        'grid gap-6 rounded-2xl bg-panel p-6 shadow-lift ring-1 md:grid-cols-[220px_1fr] md:gap-10',
+        danger ? 'ring-red-400/25' : 'ring-line',
       )}
     >
       <div>
-        <h2
-          className={clsx('text-[15px] font-semibold', danger ? 'text-red-700' : 'text-slate-900')}
-        >
+        <h2 className={clsx('text-[15px] font-semibold', danger ? 'text-red-300' : 'text-fg')}>
           {title}
         </h2>
-        <p className="mt-1 text-sm leading-relaxed text-slate-500">{description}</p>
+        <p className="mt-1 text-sm leading-relaxed text-fg-3">{description}</p>
       </div>
       <div className="min-w-0">{children}</div>
     </section>
@@ -61,7 +59,7 @@ function ProfileForm({ user, setUser }) {
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="flex items-center gap-4">
         <Avatar user={user} size="lg" />
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-fg-3">
           Your avatar shows your initials, in a colour that stays the same everywhere.
         </p>
       </div>
@@ -108,8 +106,8 @@ function EmailForm({ user, setUser }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-slate-900">{user.email}</p>
-          <p className="text-xs text-slate-500">
+          <p className="truncate text-sm font-medium text-fg">{user.email}</p>
+          <p className="text-xs text-fg-3">
             {user.emailVerified ? 'Verified' : 'Not verified yet'}
           </p>
         </div>
@@ -121,7 +119,7 @@ function EmailForm({ user, setUser }) {
       </div>
 
       {user.pendingEmail && (
-        <div className="flex flex-col gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-200 sm:flex-row sm:items-center sm:gap-3">
+        <div className="flex flex-col gap-2 rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-300 ring-1 ring-inset ring-amber-400/25 sm:flex-row sm:items-center sm:gap-3">
           <MailCheck className="hidden h-4 w-4 shrink-0 sm:block" />
           <span className="min-w-0 flex-1">
             Waiting for you to confirm{' '}
@@ -143,7 +141,7 @@ function EmailForm({ user, setUser }) {
       {editing && (
         <form
           onSubmit={onSubmit}
-          className="space-y-4 rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200"
+          className="space-y-4 rounded-xl bg-white/[.03] p-4 ring-1 ring-inset ring-line"
         >
           <Field label="New email" htmlFor="email" error={errors.email}>
             <Input {...field('email')} type="email" autoComplete="email" autoFocus />
@@ -214,7 +212,7 @@ function Sessions({ logoutEverywhere }) {
   }
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-fg-2">
         Lost a phone, or logged in on a shared computer? This logs you out on every browser and
         device, including this one.
       </p>
@@ -247,7 +245,7 @@ function ExportData() {
   }
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-fg-2">
         A JSON file with your profile, workspaces, the tasks you created or are assigned to, and
         your comments.
       </p>
@@ -290,29 +288,29 @@ function DeleteAccountModal({ open, onClose }) {
     >
       <div className="space-y-5">
         {plan === null ? (
-          <div className="flex items-center gap-2 text-sm text-slate-500">
+          <div className="flex items-center gap-2 text-sm text-fg-3">
             <Spinner className="h-4 w-4" /> Checking your workspaces…
           </div>
         ) : (
           plan.length > 0 && (
             <div>
-              <p className="text-sm font-medium text-slate-700">Workspaces you own</p>
-              <ul className="mt-2 divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
+              <p className="text-sm font-medium text-fg-2">Workspaces you own</p>
+              <ul className="mt-2 divide-y divide-line rounded-xl ring-1 ring-line">
                 {plan.map((item) => (
                   <li
                     key={item.workspace.id}
                     className="flex items-center gap-2 px-3 py-2.5 text-sm"
                   >
-                    <span className="min-w-0 flex-1 truncate font-medium text-slate-800">
+                    <span className="min-w-0 flex-1 truncate font-medium text-fg">
                       {item.workspace.name}
                     </span>
                     {item.action === 'transfer' ? (
-                      <span className="flex shrink-0 items-center gap-1 text-slate-500">
+                      <span className="flex shrink-0 items-center gap-1 text-fg-3">
                         <ArrowRight className="h-3.5 w-3.5" />
                         {item.newOwner.name} becomes owner
                       </span>
                     ) : (
-                      <span className="shrink-0 font-medium text-red-600">
+                      <span className="shrink-0 font-medium text-red-400">
                         Deleted with everything in it
                       </span>
                     )}
@@ -377,7 +375,7 @@ export default function AccountPage() {
           description="Permanently remove your account. This can't be undone."
         >
           <div className="space-y-3">
-            <p className="flex gap-2 text-sm text-slate-600">
+            <p className="flex gap-2 text-sm text-fg-2">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
               Workspaces you own go to an admin or member. Workspaces with nobody else in them are
               deleted.

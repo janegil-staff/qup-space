@@ -2,11 +2,11 @@
 import clsx from 'clsx';
 
 export const PRIORITY_META = {
-  urgent: { label: 'Urgent', className: 'text-red-600', bars: 4 },
-  high: { label: 'High', className: 'text-orange-500', bars: 3 },
-  medium: { label: 'Medium', className: 'text-amber-500', bars: 2 },
-  low: { label: 'Low', className: 'text-sky-500', bars: 1 },
-  none: { label: 'No priority', className: 'text-slate-300', bars: 0 },
+  urgent: { label: 'Urgent', className: 'text-red-400', bars: 4 },
+  high: { label: 'High', className: 'text-orange-400', bars: 3 },
+  medium: { label: 'Medium', className: 'text-amber-400', bars: 2 },
+  low: { label: 'Low', className: 'text-sky-400', bars: 1 },
+  none: { label: 'No priority', className: 'text-fg-4', bars: 0 },
 };
 
 /** Signal-strength style priority icon; urgent is a filled alert square. */
@@ -20,8 +20,8 @@ export function PriorityIcon({ priority = 'none', className }) {
         aria-label={meta.label}
       >
         <rect x="1" y="1" width="14" height="14" rx="3.5" fill="currentColor" />
-        <rect x="7.1" y="4" width="1.8" height="5" rx="0.9" fill="#fff" />
-        <circle cx="8" cy="11.5" r="1" fill="#fff" />
+        <rect x="7.1" y="4" width="1.8" height="5" rx="0.9" fill="#0d0b1f" />
+        <circle cx="8" cy="11.5" r="1" fill="#0d0b1f" />
       </svg>
     );
   }
@@ -41,7 +41,7 @@ export function PriorityIcon({ priority = 'none', className }) {
           rx="1"
           fill="currentColor"
           opacity={i < meta.bars ? 1 : 0.25}
-          className={i < meta.bars ? undefined : 'text-slate-300'}
+          className={i < meta.bars ? undefined : 'text-fg-4'}
         />
       ))}
     </svg>

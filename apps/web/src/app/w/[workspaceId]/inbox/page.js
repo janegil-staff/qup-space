@@ -35,38 +35,33 @@ function Row({ n, onOpen }) {
       <button
         onClick={() => onOpen(n)}
         className={clsx(
-          'flex w-full items-start gap-3 px-5 py-3.5 text-left transition-colors hover:bg-slate-50',
-          unread && 'bg-brand-50/40',
+          'flex w-full items-start gap-3 px-5 py-3.5 text-left transition-colors hover:bg-white/[.04]',
+          unread && 'bg-iris/[.07]',
         )}
       >
         <span className="relative">
           {n.actor ? (
             <Avatar user={n.actor} size="lg" className="ring-0" />
           ) : (
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-400">
               <CalendarClock className="h-5 w-5" />
             </span>
           )}
-          <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-slate-500 shadow-card ring-1 ring-slate-200">
+          <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-panel text-fg-3 shadow-lift ring-1 ring-line">
             <Icon className="h-3 w-3" />
           </span>
         </span>
         <span className="min-w-0 flex-1">
-          <span
-            className={clsx(
-              'block text-sm',
-              unread ? 'font-semibold text-slate-900' : 'text-slate-700',
-            )}
-          >
+          <span className={clsx('block text-sm', unread ? 'font-semibold text-fg' : 'text-fg-2')}>
             {n.title}
           </span>
           {n.body && (
-            <span className="mt-0.5 line-clamp-2 block text-[13px] text-slate-500">{n.body}</span>
+            <span className="mt-0.5 line-clamp-2 block text-[13px] text-fg-3">{n.body}</span>
           )}
         </span>
-        <span className="flex shrink-0 items-center gap-2 text-xs text-slate-400">
+        <span className="flex shrink-0 items-center gap-2 text-xs text-fg-3">
           {timeAgo(n.createdAt)}
-          {unread && <span className="h-2 w-2 rounded-full bg-brand-600" />}
+          {unread && <span className="h-2 w-2 rounded-full bg-iris" />}
         </span>
       </button>
     </li>
@@ -95,10 +90,8 @@ export default function InboxPage() {
   const section = (title, list) =>
     list.length > 0 && (
       <section>
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-          {title}
-        </h2>
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-slate-200/70">
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-fg-3">{title}</h2>
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-panel shadow-lift ring-1 ring-line">
           {list.map((n) => (
             <Row key={n.id} n={n} onOpen={open} />
           ))}

@@ -31,14 +31,14 @@ function describe(item) {
     case 'title':
       return (
         <>
-          renamed this to <b className="font-medium text-slate-700">{d.to}</b>
+          renamed this to <b className="font-medium text-fg-2">{d.to}</b>
         </>
       );
     case 'status':
       return (
         <>
-          moved this from <b className="font-medium text-slate-700">{d.from}</b> to{' '}
-          <b className="font-medium text-slate-700">{d.to}</b>
+          moved this from <b className="font-medium text-fg-2">{d.from}</b> to{' '}
+          <b className="font-medium text-fg-2">{d.to}</b>
         </>
       );
     case 'priority':
@@ -62,14 +62,14 @@ function describe(item) {
 
 function ActivityLine({ item }) {
   return (
-    <li className="flex items-start gap-3 py-1.5 text-[13px] text-slate-500">
+    <li className="flex items-start gap-3 py-1.5 text-[13px] text-fg-3">
       <span className="mt-0.5">
         <Avatar user={item.actor} size="xs" className="ring-0" />
       </span>
       <span className="min-w-0 flex-1 leading-relaxed">
-        <span className="font-medium text-slate-700">{item.actor?.name ?? 'Someone'}</span>{' '}
+        <span className="font-medium text-fg-2">{item.actor?.name ?? 'Someone'}</span>{' '}
         {describe(item)}
-        <span className="ml-1.5 text-slate-400">· {timeAgo(item.createdAt)}</span>
+        <span className="ml-1.5 text-fg-3">· {timeAgo(item.createdAt)}</span>
       </span>
     </li>
   );
@@ -90,12 +90,12 @@ function CommentItem({ comment, workspaceId, taskId, canModerate, isMine }) {
   return (
     <li className="flex gap-3 py-2">
       <Avatar user={comment.author} size="md" className="ring-0" />
-      <div className="min-w-0 flex-1 rounded-xl bg-slate-50 px-3.5 py-2.5 ring-1 ring-slate-200/70">
+      <div className="min-w-0 flex-1 rounded-xl bg-white/[.03] px-3.5 py-2.5 ring-1 ring-line">
         <div className="flex items-center gap-2">
-          <span className="text-[13px] font-semibold text-slate-800">
+          <span className="text-[13px] font-semibold text-fg">
             {comment.author?.name ?? 'Someone'}
           </span>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-fg-3">
             {timeAgo(comment.createdAt)}
             {comment.editedAt && ' · edited'}
           </span>
@@ -107,7 +107,7 @@ function CommentItem({ comment, workspaceId, taskId, canModerate, isMine }) {
                 trigger={({ toggle }) => (
                   <button
                     onClick={toggle}
-                    className="rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                    className="rounded p-0.5 text-fg-3 hover:bg-white/10 hover:text-fg-2"
                     aria-label="Comment options"
                   >
                     <MoreHorizontal className="h-4 w-4" />
@@ -140,7 +140,7 @@ function CommentItem({ comment, workspaceId, taskId, canModerate, isMine }) {
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save();
                 if (e.key === 'Escape') setEditing(false);
               }}
-              className="block w-full resize-none rounded-lg border-0 bg-white p-2 text-sm ring-1 ring-slate-200 [field-sizing:content] focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="block w-full resize-none rounded-lg border-0 bg-panel p-2 text-sm ring-1 ring-line [field-sizing:content] focus:outline-none focus:ring-2 focus:ring-iris-soft"
             />
             <div className="flex justify-end gap-2">
               <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
@@ -152,7 +152,7 @@ function CommentItem({ comment, workspaceId, taskId, canModerate, isMine }) {
             </div>
           </div>
         ) : (
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-fg-2">
             {comment.body}
           </p>
         )}
@@ -180,12 +180,10 @@ export function TaskTimeline({ workspaceId, taskId }) {
 
   return (
     <section className="mt-8">
-      <h3 className="mb-2 text-sm font-semibold text-slate-900">
+      <h3 className="mb-2 text-sm font-semibold text-fg">
         Activity
         {comments.length > 0 && (
-          <span className="ml-2 text-xs font-normal text-slate-400">
-            {comments.length} comments
-          </span>
+          <span className="ml-2 text-xs font-normal text-fg-3">{comments.length} comments</span>
         )}
       </h3>
       <ul className="relative">
@@ -222,7 +220,7 @@ export function CommentComposer({ workspaceId, taskId }) {
   };
 
   return (
-    <div className="flex items-end gap-3 border-t border-slate-100 bg-white px-6 py-3">
+    <div className="flex items-end gap-3 border-t border-line bg-panel px-6 py-3">
       <Avatar user={user} size="md" className="ring-0" />
       <div className="relative flex-1">
         <textarea
@@ -232,13 +230,13 @@ export function CommentComposer({ workspaceId, taskId }) {
           onKeyDown={(e) => e.key === 'Enter' && (e.metaKey || e.ctrlKey) && send()}
           placeholder="Write a comment…"
           className={clsx(
-            'block max-h-40 min-h-10 w-full resize-none rounded-xl border-0 bg-slate-50 py-2.5 pl-3.5 pr-11 text-sm ring-1 ring-slate-200 [field-sizing:content] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500',
+            'block max-h-40 min-h-10 w-full resize-none rounded-xl border-0 bg-white/[.03] py-2.5 pl-3.5 pr-11 text-sm ring-1 ring-line [field-sizing:content] placeholder:text-fg-3 focus:bg-raised focus:outline-none focus:ring-2 focus:ring-iris-soft',
           )}
         />
         <button
           onClick={send}
           disabled={!body.trim() || add.isPending}
-          className="absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white transition hover:bg-brand-700 disabled:bg-slate-200 disabled:text-slate-400"
+          className="absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-iris text-white transition hover:bg-[#7d70ff] disabled:bg-white/10 disabled:text-fg-4"
           aria-label="Send comment"
           title="Send (Ctrl/⌘ + Enter)"
         >

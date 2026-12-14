@@ -25,10 +25,10 @@ import {
 import { useForm } from '@/lib/useForm';
 
 const ROLE_STYLE = {
-  owner: 'bg-brand-50 text-brand-700 ring-brand-200',
-  admin: 'bg-violet-50 text-violet-700 ring-violet-200',
-  member: 'bg-slate-50 text-slate-700 ring-slate-200',
-  guest: 'bg-amber-50 text-amber-800 ring-amber-200',
+  owner: 'bg-iris/15 text-iris-soft ring-iris/30',
+  admin: 'bg-violet-500/10 text-violet-300 ring-violet-400/25',
+  member: 'bg-white/[.03] text-fg-2 ring-line',
+  guest: 'bg-amber-500/10 text-amber-300 ring-amber-400/25',
 };
 
 function RoleBadge({ role }) {
@@ -63,10 +63,10 @@ function InviteForm({ workspaceId, isOwner }) {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-slate-200/70"
+      className="rounded-2xl bg-panel p-5 shadow-lift ring-1 ring-line"
     >
-      <h2 className="text-sm font-semibold text-slate-900">Invite people</h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <h2 className="text-sm font-semibold text-fg">Invite people</h2>
+      <p className="mt-1 text-sm text-fg-3">
         They&apos;ll get an email with a link to join. Invites expire after 7 days.
       </p>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">
@@ -133,15 +133,15 @@ export default function MembersPage() {
       <div className="max-w-4xl space-y-6 px-6 py-6 lg:px-8">
         {isAdmin && <InviteForm workspaceId={workspaceId} isOwner={isOwner} />}
 
-        <ul className="divide-y divide-slate-100 rounded-2xl bg-white shadow-card ring-1 ring-slate-200/70">
+        <ul className="divide-y divide-line rounded-2xl bg-panel shadow-lift ring-1 ring-line">
           {members.map((m) => (
             <li key={m.id} className="flex items-center gap-4 px-5 py-3.5">
               <Avatar user={m} size="lg" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-slate-900">
-                  {m.name} {m.id === user.id && <span className="text-slate-400">(you)</span>}
+                <p className="truncate text-sm font-medium text-fg">
+                  {m.name} {m.id === user.id && <span className="text-fg-3">(you)</span>}
                 </p>
-                <p className="truncate text-[13px] text-slate-500">{m.email}</p>
+                <p className="truncate text-[13px] text-fg-3">{m.email}</p>
               </div>
               {canManage(m) ? (
                 <>
@@ -160,7 +160,7 @@ export default function MembersPage() {
                     trigger={({ toggle }) => (
                       <button
                         onClick={toggle}
-                        className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                        className="rounded-md p-1.5 text-fg-3 hover:bg-white/[.06] hover:text-fg-2"
                       >
                         <MoreHorizontal className="h-4 w-4" />
                       </button>
@@ -187,16 +187,16 @@ export default function MembersPage() {
 
         {isAdmin && invites.length > 0 && (
           <section>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Pending invites</h2>
-            <ul className="divide-y divide-slate-100 rounded-2xl bg-white shadow-card ring-1 ring-slate-200/70">
+            <h2 className="mb-3 text-sm font-semibold text-fg">Pending invites</h2>
+            <ul className="divide-y divide-line rounded-2xl bg-panel shadow-lift ring-1 ring-line">
               {invites.map((inv) => (
                 <li key={inv.id} className="flex items-center gap-4 px-5 py-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[.06] text-fg-3">
                     <Mail className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-900">{inv.email}</p>
-                    <p className="text-[13px] text-slate-500">
+                    <p className="truncate text-sm font-medium text-fg">{inv.email}</p>
+                    <p className="text-[13px] text-fg-3">
                       Invited by {inv.invitedBy?.name ?? 'someone'} · expires{' '}
                       {formatDue(inv.expiresAt)}
                     </p>

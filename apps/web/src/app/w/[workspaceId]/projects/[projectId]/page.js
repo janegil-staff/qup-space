@@ -40,7 +40,7 @@ function ProjectBoard() {
   }, [tasks, query]);
 
   if (error) {
-    return <div className="p-8 text-sm text-red-600">{error.message}</div>;
+    return <div className="p-8 text-sm text-red-400">{error.message}</div>;
   }
   if (loadingProject || loadingTasks || !workspace) return <PageSpinner />;
 
@@ -56,7 +56,7 @@ function ProjectBoard() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="border-b border-slate-200/80 bg-white px-6 py-4 lg:px-8">
+      <header className="border-b border-line bg-panel px-6 py-4 lg:px-8">
         <div className="flex flex-wrap items-center gap-4">
           <span
             className="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold text-white"
@@ -64,25 +64,25 @@ function ProjectBoard() {
           >
             {project.key.slice(0, 2)}
           </span>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-xl font-semibold tracking-tight text-slate-900">
+          <div className="min-w-0 flex-1 basis-56">
+            <h1 className="truncate text-xl font-semibold tracking-tight text-fg">
               {project.name}
             </h1>
-            <div className="mt-1 flex items-center gap-3 text-[13px] text-slate-500">
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg-3">
               <LiveBadge />
               <span className="font-mono">{project.key}</span>
               <span>·</span>
-              <span>
+              <span className="whitespace-nowrap">
                 {done}/{total} done
               </span>
-              <span className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-slate-100 sm:block">
+              <span className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-white/[.06] sm:block">
                 <span
                   className="block h-full rounded-full"
                   style={{ width: `${pct}%`, background: project.color }}
                 />
               </span>
               {project.archived && (
-                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
+                <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-300">
                   Archived
                 </span>
               )}
@@ -91,18 +91,18 @@ function ProjectBoard() {
 
           <PresenceStack users={viewers} />
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <div className="relative flex-1 sm:flex-none">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter tasks"
-              className="h-9 w-48 rounded-lg border-0 bg-slate-100 pl-8 pr-7 text-sm placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="h-9 w-full rounded-lg sm:w-48 border-0 bg-white/[.06] pl-8 pr-7 text-sm placeholder:text-fg-3 focus:bg-raised focus:outline-none focus:ring-2 focus:ring-iris-soft"
             />
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-3 hover:text-fg-2"
                 aria-label="Clear filter"
               >
                 <X className="h-3.5 w-3.5" />

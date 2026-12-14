@@ -34,9 +34,23 @@
   --color-iris: #6d5efc;
   --color-iris-soft: #9d93ff;
   --color-signal: #ffb547;
+  --color-night-deep: #08061a;
+
+  /* The app (signed in): semantic tokens on the night palette */
+  --color-surface: #0d0b1f; /* page background */
+  --color-panel: #151236; /* cards, header bars, modals */
+  --color-raised: #1f1a49; /* menus, focused inputs, hover on panels */
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.15);
+  --color-fg: #f4f3ff; /* headings, titles */
+  --color-fg-2: #cbc7ef; /* body text */
+  --color-fg-3: #8f89c2; /* secondary text, icons */
+  --color-fg-4: #5d5892; /* placeholders on cards, disabled, decoration */
 
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
   --shadow-pop: 0 12px 32px -8px rgb(16 24 40 / 0.18), 0 4px 8px -4px rgb(16 24 40 / 0.08);
+  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-float: 0 24px 48px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
 html,
@@ -65,4 +79,15 @@ body {
   font-optical-sizing: auto;
   letter-spacing: -0.035em;
   line-height: 0.98;
+}
+
+/* Signed-in app: dark native controls (scrollbars, date pickers) and iris text selection */
+.app-night {
+  color-scheme: dark;
+}
+.app-night ::selection {
+  background: rgb(109 94 252 / 0.45);
+}
+.app-night .scroll-thin {
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
 }

@@ -2,14 +2,15 @@
 import clsx from 'clsx';
 import { initials } from '@/lib/format';
 
+// Solid fills (not translucent) so overlapping avatars in a stack stay clean.
 const palette = [
-  'bg-indigo-100 text-indigo-700',
-  'bg-sky-100 text-sky-700',
-  'bg-teal-100 text-teal-700',
-  'bg-amber-100 text-amber-800',
-  'bg-rose-100 text-rose-700',
-  'bg-violet-100 text-violet-700',
-  'bg-emerald-100 text-emerald-700',
+  'bg-[#3a3290] text-[#d4cfff]',
+  'bg-[#10405e] text-[#9ddcff]',
+  'bg-[#0f4a45] text-[#8ff0dc]',
+  'bg-[#5a3d0e] text-[#ffd08a]',
+  'bg-[#5c1f33] text-[#ffb3c2]',
+  'bg-[#47277a] text-[#dac8ff]',
+  'bg-[#14472f] text-[#94efb9]',
 ];
 
 function colourFor(seed = '') {
@@ -31,13 +32,13 @@ export function Avatar({ user, size = 'md', className }) {
     <img
       src={user.avatarUrl}
       alt={name}
-      className={clsx('rounded-full object-cover ring-2 ring-white', sizes[size], className)}
+      className={clsx('rounded-full object-cover ring-2 ring-panel', sizes[size], className)}
     />
   ) : (
     <span
       title={name}
       className={clsx(
-        'inline-flex shrink-0 items-center justify-center rounded-full font-semibold ring-2 ring-white',
+        'inline-flex shrink-0 items-center justify-center rounded-full font-semibold ring-2 ring-panel',
         sizes[size],
         colourFor(user?.id ?? name),
         className,
@@ -59,7 +60,7 @@ export function AvatarStack({ users = [], max = 3, size = 'sm' }) {
       {rest > 0 && (
         <span
           className={clsx(
-            'inline-flex items-center justify-center rounded-full bg-slate-100 font-medium text-slate-600 ring-2 ring-white',
+            'inline-flex items-center justify-center rounded-full bg-white/[.06] font-medium text-fg-2 ring-2 ring-panel',
             sizes[size],
           )}
         >
