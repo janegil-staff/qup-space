@@ -24,6 +24,30 @@ npm test                     # all tests (first run downloads a test MongoDB, ~1
 You need a MongoDB for `dev:api`: a local one (`brew services start mongodb-community`)
 or a free Atlas cluster. Put its URL in `apps/api/.env` as `MONGODB_URI`.
 
+### Demo data
+
+```bash
+npm run seed                 # creates the demo account
+npm run seed:reset           # deletes all demo content and creates it fresh (same as seed)
+npm run seed:remove          # deletes all demo content and leaves it empty
+npm run seed -- --large      # also a "Load test" project with 400 tasks (--large=1500 for more)
+```
+
+Log in as **demo@qupspace.com** / **demo1234** (Maja Lund). She owns _Northwind Studio_ (six
+projects, one archived, about 120 tasks with subtasks, comments and history, seven teammates
+including a guest), is an admin in _Fjord Bakery_ and has a personal workspace. Her Today screen
+has overdue tasks, tasks due today and this week, and her inbox has seven unread notifications.
+The teammates (`ida@demo.qupspace.com`, `jonas@…`, `sara@…`, `emil@…`, `nora@…`, `amir@…`,
+`lars@…`) use the same password, so you can log in as two people to try real-time updates.
+
+- Due dates and history are placed around today, so the data always looks current.
+- It only touches the demo users and their workspaces; your own accounts stay as they are.
+- It refuses to run against a database that isn't on your computer, unless you add
+  `--allow-remote` (for a demo account on the live site). Set `SEED_PASSWORD` to use
+  another password there.
+- The content lives in `apps/api/src/seed/content.js`; `demoData.js` turns it into documents and
+  `tests/seed-unit.test.js` checks them against the real models.
+
 In development, emails (verification, password reset) are printed in the API console
 instead of being sent. Set `SMTP_HOST` etc. to send real email.
 

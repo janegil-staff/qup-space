@@ -19,7 +19,10 @@
     "test:api": "npm test -w @qup-space/api",
     "format": "prettier --write \"**/*.{js,json,md}\" --ignore-path .gitignore",
     "dev:mobile": "npm run go -w @qup-space/mobile",
-    "dev:mobile:build": "npm start -w @qup-space/mobile"
+    "dev:mobile:build": "npm start -w @qup-space/mobile",
+    "seed": "npm run seed -w @qup-space/api --",
+    "seed:reset": "npm run seed -w @qup-space/api --",
+    "seed:remove": "npm run seed -w @qup-space/api -- --remove"
   },
   "devDependencies": {
     "prettier": "^3.4.0",

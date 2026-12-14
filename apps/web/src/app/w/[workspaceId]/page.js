@@ -18,6 +18,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PriorityIcon } from '@/components/ui/Priority';
+import { LoadError } from '@/components/ui/LoadError';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useAuth } from '@/lib/auth';
 import { formatDue, greeting, isOverdue } from '@/lib/format';
@@ -58,11 +59,24 @@ export default function WorkspaceHome() {
   const { workspaceId } = useParams();
   const { user } = useAuth();
   const { data: workspace } = useWorkspace(workspaceId);
-  const { data: projects, isLoading: loadingProjects } = useProjects(workspaceId);
-  const { data: myTasks, isLoading: loadingTasks } = useMyTasks(workspaceId);
+  const projectsQuery = useProjects(workspaceId);
+  const tasksQuery = useMyTasks(workspaceId);
+  const { data: projects, isLoading: loadingProjects } = projectsQuery;
+  const { data: myTasks, isLoading: loadingTasks } = tasksQuery;
   const [creating, setCreating] = useState(false);
 
   if (loadingProjects || loadingTasks) return <PageSpinner />;
+  if (!projects || !myTasks) {
+    return (
+      <LoadError
+        error={projectsQuery.error ?? tasksQuery.error}
+        onRetry={() => {
+          projectsQuery.refetch();
+          tasksQuery.refetch();
+        }}
+      />
+    );
+  }
 
   const weekAhead = Date.now() + 7 * 86_400_000;
   const overdue = myTasks.filter((t) => isOverdue(t.dueDate)).length;

@@ -10,6 +10,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select } from '@/components/ui/Input';
 import { Menu, MenuItem } from '@/components/ui/Menu';
+import { LoadError } from '@/components/ui/LoadError';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useAuth } from '@/lib/auth';
 import { formatDue } from '@/lib/format';
@@ -98,7 +99,7 @@ export default function MembersPage() {
   const router = useRouter();
   const { user } = useAuth();
   const { data: workspace } = useWorkspace(workspaceId);
-  const { data: members, isLoading } = useMembers(workspaceId);
+  const { data: members, isLoading, error, refetch } = useMembers(workspaceId);
   const isAdmin = workspace ? hasRole(workspace.role, 'admin') : false;
   const isOwner = workspace?.role === 'owner';
   const { data: invites = [] } = useInvites(workspaceId, isAdmin);
@@ -107,6 +108,7 @@ export default function MembersPage() {
   const revoke = useRevokeInvite(workspaceId);
 
   if (isLoading || !workspace) return <PageSpinner />;
+  if (!members) return <LoadError error={error} onRetry={refetch} />;
 
   const canManage = (m) =>
     m.id !== user.id && m.role !== 'owner' && (isOwner || (isAdmin && m.role !== 'admin'));

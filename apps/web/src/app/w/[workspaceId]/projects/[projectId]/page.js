@@ -9,6 +9,7 @@ import { Board } from '@/components/board/Board';
 import { TaskDrawer } from '@/components/board/TaskDrawer';
 import { LiveBadge, PresenceStack } from '@/components/Presence';
 import { Button } from '@/components/ui/Button';
+import { LoadError } from '@/components/ui/LoadError';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useCreateTask, useProject, useTasks, useWorkspace } from '@/lib/queries';
 import { useProjectPresence } from '@/lib/realtime';
@@ -20,7 +21,12 @@ function ProjectBoard() {
   const taskId = useSearchParams().get('task');
   const { data: workspace } = useWorkspace(workspaceId);
   const { data: project, isLoading: loadingProject, error } = useProject(workspaceId, projectId);
-  const { data: tasks, isLoading: loadingTasks } = useTasks(workspaceId, projectId);
+  const {
+    data: tasks,
+    isLoading: loadingTasks,
+    error: tasksError,
+    refetch: refetchTasks,
+  } = useTasks(workspaceId, projectId);
   const viewers = useProjectPresence(projectId);
   const createTask = useCreateTask(workspaceId, projectId);
   const [query, setQuery] = useState('');
@@ -39,10 +45,9 @@ function ProjectBoard() {
     );
   }, [tasks, query]);
 
-  if (error) {
-    return <div className="p-8 text-sm text-red-400">{error.message}</div>;
-  }
+  if (error) return <LoadError error={error} title="Couldn’t open this project" />;
   if (loadingProject || loadingTasks || !workspace) return <PageSpinner />;
+  if (!tasks) return <LoadError error={tasksError} onRetry={refetchTasks} />;
 
   const canEdit = hasRole(workspace.role, 'member') && !project.archived;
   const total = tasks.length;
