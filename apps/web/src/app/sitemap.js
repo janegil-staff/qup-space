@@ -14,5 +14,6 @@ export default function sitemap() {
     page('/login', 0.5),
     page('/privacy', 0.3),
     page('/terms', 0.3),
+    page('/delete-account', 0.2),
   ];
 }

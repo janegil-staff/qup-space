@@ -1,4 +1,5 @@
 // apps/web/src/app/(legal)/privacy/page.js
+import Link from 'next/link';
 import { COMPANY, CONTACT_EMAIL, SITE_NAME } from '@/lib/site';
 
 export const metadata = {
@@ -107,8 +108,9 @@ export default function PrivacyPage() {
         You can ask for a copy of your data, have it corrected or deleted, ask us to limit how we
         use it, or object to it, and you can take your data with you. Most of this you can do
         yourself under <strong>Account</strong> in the app: change your name and email, download
-        your data, or delete your account. For anything else, email {mail} and we will reply within
-        30 days.
+        your data, or delete your account (see{' '}
+        <Link href="/delete-account">how to delete your account</Link>). For anything else, email{' '}
+        {mail} and we will reply within 30 days.
       </p>
       <p>
         If you think we handle your data wrongly, you can complain to the Norwegian Data Protection
