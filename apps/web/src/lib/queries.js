@@ -191,17 +191,35 @@ export function useCreateTask(ws, projectId) {
   });
 }
 
+/** Fields the board, list and calendar can show changed before the server answers. */
+const OPTIMISTIC_FIELDS = ['title', 'status', 'priority', 'dueDate', 'labels'];
+
 export function useUpdateTask(ws, projectId) {
   const qc = useQueryClient();
+  const listKey = keys.tasks(ws, projectId);
   return useMutation({
     mutationFn: ({ id, ...body }) =>
       patch(`/workspaces/${ws}/tasks/${id}`, body).then((d) => d.task),
+    // Show the change at once (e.g. a task dragged to another day in the calendar).
+    onMutate: async ({ id, ...body }) => {
+      const fields = Object.fromEntries(
+        Object.entries(body).filter(([k]) => OPTIMISTIC_FIELDS.includes(k)),
+      );
+      if (!Object.keys(fields).length) return {};
+      await qc.cancelQueries({ queryKey: listKey });
+      const previous = qc.getQueryData(listKey);
+      qc.setQueryData(listKey, (old) => old?.map((t) => (t.id === id ? { ...t, ...fields } : t)));
+      return { previous };
+    },
     onSuccess: (task) => {
       invalidateTaskViews(qc, ws, projectId);
       qc.invalidateQueries({ queryKey: keys.task(ws, task.id) });
       if (task.parent) qc.invalidateQueries({ queryKey: keys.task(ws, task.parent) });
     },
-    onError,
+    onError: (err, _vars, context) => {
+      if (context?.previous) qc.setQueryData(listKey, context.previous);
+      onError(err);
+    },
   });
 }
 

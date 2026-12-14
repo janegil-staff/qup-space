@@ -58,21 +58,47 @@ export function TaskCard({ task, onPress, onLongPress }) {
   );
 }
 
-/** Compact row for lists (Today screen). */
-export function TaskRow({ task, onPress }) {
+/**
+ * Compact row for lists. On Today it shows the project; inside a project it can show the
+ * task's column instead (`status`).
+ */
+export function TaskRow({ task, onPress, onLongPress, showProject = true, status = null }) {
   const overdue = isOverdue(task.dueDate, task.completedAt);
+  const subs = task.subtaskCount ?? { total: 0, done: 0 };
   return (
-    <Card onPress={onPress} style={s.taskRow}>
+    <Card onPress={onPress} onLongPress={onLongPress} style={s.taskRow}>
       <PriorityIcon priority={task.priority} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={s.rowTitle} numberOfLines={1}>
+        <Text style={[s.rowTitle, task.completedAt && s.done]} numberOfLines={1}>
           {task.title}
         </Text>
         <View style={s.meta}>
-          <View style={[s.projectDot, { backgroundColor: task.project?.color ?? colors.brand }]} />
-          <Text style={s.metaText} numberOfLines={1}>
-            {task.key} · {task.project?.name}
-          </Text>
+          {showProject ? (
+            <>
+              <View
+                style={[s.projectDot, { backgroundColor: task.project?.color ?? colors.brand }]}
+              />
+              <Text style={s.metaText} numberOfLines={1}>
+                {task.key} · {task.project?.name}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={text.mono}>{task.key}</Text>
+              {status && (
+                <>
+                  <View style={[s.statusDot, { backgroundColor: status.color }]} />
+                  <Text style={s.metaText}>{status.name}</Text>
+                </>
+              )}
+              {subs.total > 0 && (
+                <Text style={s.metaText}>
+                  {' '}
+                  · {subs.done}/{subs.total}
+                </Text>
+              )}
+            </>
+          )}
         </View>
       </View>
       {task.dueDate && (
@@ -104,4 +130,5 @@ const s = StyleSheet.create({
   taskRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   rowTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
   projectDot: { width: 7, height: 7, borderRadius: 2 },
+  statusDot: { width: 7, height: 7, borderRadius: 4, marginLeft: 4 },
 });

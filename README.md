@@ -209,19 +209,25 @@ with `subtaskCount: { total, done }`; use `?parentId=<id>` to list a task's subt
 
 `apps/web` is a Next.js App Router app in plain JavaScript.
 
-| Route                                                                         | What                                                                |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | Auth pages                                                          |
-| `/invite?token=…`                                                             | Invite preview and accept (sign up or log in first if needed)       |
-| `/w/:workspaceId`                                                             | Home: stats, my tasks, projects                                     |
-| `/w/:workspaceId/projects/:projectId`                                         | Kanban board with drag and drop; `?task=<id>` opens the task drawer |
-| `/w/:workspaceId/members`                                                     | Members, roles and invites                                          |
+| Route                                                                         | What                                                                                          |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | Auth pages                                                                                    |
+| `/invite?token=…`                                                             | Invite preview and accept (sign up or log in first if needed)                                 |
+| `/w/:workspaceId`                                                             | Home: stats, my tasks, projects                                                               |
+| `/w/:workspaceId/projects/:projectId`                                         | Board, list or calendar (`?view=list` / `?view=calendar`); `?task=<id>` opens the task drawer |
+| `/w/:workspaceId/members`                                                     | Members, roles and invites                                                                    |
 
 - **Session:** the access token is kept in memory and the refresh token in the API's httpOnly cookie.
   On load the app calls `/auth/refresh`, and any `401` triggers one refresh and a retry.
 - **Data:** TanStack Query hooks in `src/lib/queries.js`. Drag and drop updates the board
   immediately and sends `POST /tasks/:id/move`; on error the board reloads the real order.
 - **Validation:** forms use the same zod schemas as the API (`@qup-space/shared`).
+- **Project views:** Board · List · Calendar in the project header. The choice is in the URL
+  (`?view=`) and remembered per project in the browser. The **list** sorts by any column (click
+  again to reverse, a third time for board order), groups by status, and changes status or priority
+  inline. The **calendar** shows a month of due dates (weeks start on Monday): drag a task to another
+  day to reschedule it, onto "No due date" to clear it, or use `+` on a day to add a task due then.
+  Status, priority and due date changes show at once and roll back if the server says no.
 - **Search (⌘K):** press ⌘K (Ctrl K on Windows and Linux), or `/` when you're not typing, or click
   "Search…" in the sidebar. With nothing typed it lists your projects and quick actions; as you type it
   shows tasks, projects and people from `GET /search`. Arrow keys move, Enter opens (a task opens in
@@ -263,16 +269,16 @@ notifications below), use `npm run dev:mobile:build` instead. Add `-c` after `np
 the Android emulator needs `10.0.2.2`, and a real phone with Expo Go needs your computer's LAN IP
 (e.g. `http://192.168.1.20:4000/api/v1`). The API's CORS list only matters for browsers, so the app needs no extra setting.
 
-| Screen                                 | What                                                                                            |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Login, Create account, Forgot password | Same validation as the API and web                                                              |
-| Today                                  | Your open tasks grouped by Overdue / Today / Next 7 days / Later / No due date                  |
-| Projects                               | Progress per project, create a project                                                          |
-| Board                                  | One column per page: swipe or tap a column chip. Long-press a card to move it, `+` to add tasks |
-| Task                                   | Edit status, priority, due date, assignees, labels, description and subtasks (saves as you go)  |
-| Team                                   | Members and roles; admins can invite                                                            |
-| Account                                | Switch or create workspaces, log out                                                            |
-| Search                                 | Search button on every tab: tasks, projects and people; type a key like `WEB-12` to jump to it  |
+| Screen                                 | What                                                                                                                                                                  |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login, Create account, Forgot password | Same validation as the API and web                                                                                                                                    |
+| Today                                  | Your open tasks grouped by Overdue / Today / Next 7 days / Later / No due date                                                                                        |
+| Projects                               | Progress per project, create a project                                                                                                                                |
+| Board                                  | Board · List · Dates. Board: one column per page, swipe or tap a chip; List: grouped by column; Dates: open tasks by when they're due. Long-press to move, `+` to add |
+| Task                                   | Edit status, priority, due date, assignees, labels, description and subtasks (saves as you go)                                                                        |
+| Team                                   | Members and roles; admins can invite                                                                                                                                  |
+| Account                                | Switch or create workspaces, log out                                                                                                                                  |
+| Search                                 | Search button on every tab: tasks, projects and people; type a key like `WEB-12` to jump to it                                                                        |
 
 - **Session:** the app sends `X-Client: mobile`, so the API returns the refresh token in the body.
   It is stored in the device keychain (`expo-secure-store`) and rotated on every refresh.
@@ -407,5 +413,5 @@ builds with EAS. CI runs in GitHub Actions (`.github/workflows/ci.yml`).
 7. ✅ Landing page, privacy and terms, production deployment (free beta)
 8. ✅ Account settings: name, email, password, log out everywhere, data export, account deletion
 9. ✅ Search: ⌘K command palette on web, search screen on mobile
-10. List and calendar views
+10. ✅ List and calendar views (web), Board · List · Dates on mobile
 11. Paid plans with Stripe, when there are users who want more

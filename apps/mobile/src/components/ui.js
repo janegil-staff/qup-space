@@ -169,6 +169,28 @@ export function Chip({ label, active, onPress, color, icon }) {
   );
 }
 
+/** iOS-style segmented control: [{ id, label }] */
+export function Segmented({ options, value, onChange }) {
+  return (
+    <View style={styles.segmented} accessibilityRole="tablist">
+      {options.map((o) => {
+        const active = o.id === value;
+        return (
+          <Pressable
+            key={o.id}
+            onPress={() => onChange(o.id)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            style={[styles.segment, active && styles.segmentActive]}
+          >
+            <Text style={[styles.segmentText, active && { color: colors.text }]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 // ---------------------------------------------------------------- people
 
 // [background, initials] pairs that read well on the night surfaces.
@@ -401,6 +423,21 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   chipText: { fontSize: 14, fontWeight: '500', color: colors.text2 },
+  segmented: {
+    flexDirection: 'row',
+    padding: 3,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  segment: { flex: 1, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  segmentActive: {
+    backgroundColor: colors.raised,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+  },
+  segmentText: { fontSize: 14, fontWeight: '600', color: colors.muted },
   dot: { width: 8, height: 8, borderRadius: 4 },
   online: {
     position: 'absolute',

@@ -4,13 +4,16 @@
 import { hasRole } from '@qup-space/shared';
 import { Plus, Search, X } from 'lucide-react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Board } from '@/components/board/Board';
 import { TaskDrawer } from '@/components/board/TaskDrawer';
 import { LiveBadge, PresenceStack } from '@/components/Presence';
 import { Button } from '@/components/ui/Button';
 import { LoadError } from '@/components/ui/LoadError';
 import { PageSpinner } from '@/components/ui/Spinner';
+import { CalendarView } from '@/components/views/CalendarView';
+import { ListView } from '@/components/views/ListView';
+import { ViewSwitcher, isView } from '@/components/views/ViewSwitcher';
 import { useCreateTask, useProject, useTasks, useWorkspace } from '@/lib/queries';
 import { useProjectPresence } from '@/lib/realtime';
 
@@ -18,7 +21,18 @@ function ProjectBoard() {
   const { workspaceId, projectId } = useParams();
   const router = useRouter();
   const pathname = usePathname();
-  const taskId = useSearchParams().get('task');
+  const searchParams = useSearchParams();
+  const taskId = searchParams.get('task');
+  const viewParam = searchParams.get('view');
+  const viewKey = `qs:view:${projectId}`;
+  // The view comes from ?view= (so links work), else the last one used for this project.
+  const [storedView, setStoredView] = useState(null);
+  useEffect(() => {
+    try {
+      setStoredView(localStorage.getItem(viewKey));
+    } catch {}
+  }, [viewKey]);
+  const view = isView(viewParam) ? viewParam : isView(storedView) ? storedView : 'board';
   const { data: workspace } = useWorkspace(workspaceId);
   const { data: project, isLoading: loadingProject, error } = useProject(workspaceId, projectId);
   const {
@@ -31,11 +45,39 @@ function ProjectBoard() {
   const createTask = useCreateTask(workspaceId, projectId);
   const [query, setQuery] = useState('');
 
-  const openTask = useCallback(
-    (id) => router.push(`${pathname}?task=${id}`, { scroll: false }),
-    [router, pathname],
+  /** Build this page's URL, keeping the current view in it. */
+  const urlWith = useCallback(
+    (params) => {
+      const q = new URLSearchParams();
+      if (view !== 'board') q.set('view', view);
+      for (const [k, v] of Object.entries(params)) {
+        if (v == null) q.delete(k);
+        else q.set(k, v);
+      }
+      const qs = q.toString();
+      return qs ? `${pathname}?${qs}` : pathname;
+    },
+    [pathname, view],
   );
-  const closeTask = useCallback(() => router.push(pathname, { scroll: false }), [router, pathname]);
+  const openTask = useCallback(
+    (id) => router.push(urlWith({ task: id }), { scroll: false }),
+    [router, urlWith],
+  );
+  const closeTask = useCallback(
+    () => router.push(urlWith({}), { scroll: false }),
+    [router, urlWith],
+  );
+  const setView = (next) => {
+    try {
+      localStorage.setItem(viewKey, next);
+    } catch {}
+    setStoredView(next);
+    const q = new URLSearchParams();
+    if (next !== 'board') q.set('view', next);
+    if (taskId) q.set('task', taskId);
+    const qs = q.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -96,6 +138,8 @@ function ProjectBoard() {
 
           <PresenceStack users={viewers} />
 
+          <ViewSwitcher value={view} onChange={setView} />
+
           <div className="relative flex-1 sm:flex-none">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3" />
             <input
@@ -123,16 +167,41 @@ function ProjectBoard() {
         </div>
       </header>
 
-      <div className="min-h-0 flex-1">
-        <Board
-          workspaceId={workspaceId}
-          project={project}
-          tasks={visible}
-          canEdit={canEdit}
-          filtered={Boolean(query.trim())}
-          onOpenTask={openTask}
-        />
-      </div>
+      {view === 'board' && (
+        <div className="min-h-0 flex-1">
+          <Board
+            workspaceId={workspaceId}
+            project={project}
+            tasks={visible}
+            canEdit={canEdit}
+            filtered={Boolean(query.trim())}
+            onOpenTask={openTask}
+          />
+        </div>
+      )}
+      {view === 'list' && (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <ListView
+            workspaceId={workspaceId}
+            project={project}
+            tasks={visible}
+            canEdit={canEdit}
+            filtered={Boolean(query.trim())}
+            onOpenTask={openTask}
+          />
+        </div>
+      )}
+      {view === 'calendar' && (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <CalendarView
+            workspaceId={workspaceId}
+            project={project}
+            tasks={visible}
+            canEdit={canEdit}
+            onOpenTask={openTask}
+          />
+        </div>
+      )}
 
       <TaskDrawer workspaceId={workspaceId} taskId={taskId} canEdit={canEdit} onClose={closeTask} />
     </div>
