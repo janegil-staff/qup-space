@@ -298,6 +298,9 @@ the Android emulator needs `10.0.2.2`, and a real phone with Expo Go needs your 
 - **Design:** the same night palette as the landing page (deep indigo, iris accent), always dark.
   Colours live in `src/theme.js`; use `colors.brandText` for iris text and icons on dark surfaces
   and spread `inputProps` on any raw `TextInput` for the dark keyboard.
+- **Releasing:** icons and the splash screen are in `apps/mobile/assets`, store graphics in
+  `apps/mobile/store`. Store texts, reviewer notes, privacy answers and the EAS build and submit
+  steps are in [docs/STORE.md](docs/STORE.md).
 - **React version:** the root `package.json` pins React with `overrides`, so Expo and Next.js share
   one copy (`react@19.3.0`). Keep them in step when upgrading Expo.
 

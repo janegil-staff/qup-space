@@ -15,7 +15,7 @@ const schema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
-  EMAIL_FROM: z.string().default('Qup Space <no-reply@qupspace.com>'),
+  EMAIL_FROM: z.string().default('Qup Space <no-reply@qupda.com>'),
   /** Optional: only needed if you turn on "Enhanced push security" in your Expo account. */
   EXPO_ACCESS_TOKEN: z.string().optional().default(''),
   /** Hour (UTC) after which the daily "due today" pushes go out. 6 = 07:00 in Oslo (winter). */

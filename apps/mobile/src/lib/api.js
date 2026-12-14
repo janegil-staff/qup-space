@@ -5,7 +5,7 @@ import { getItem, removeItem, setItem } from './storage';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 /** The website, for the privacy policy, terms and data export. */
-export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL || 'https://qupspace.com').replace(
+export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL || 'https://space.qupda.com').replace(
   /\/$/,
   '',
 );

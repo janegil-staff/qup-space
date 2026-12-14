@@ -21,5 +21,5 @@ jobs:
       - name: Build web
         run: npm run build:web
         env:
-          NEXT_PUBLIC_API_URL: https://api.qupspace.com/api/v1
-          NEXT_PUBLIC_SITE_URL: https://qupspace.com
+          NEXT_PUBLIC_API_URL: https://api.space.qupda.com/api/v1
+          NEXT_PUBLIC_SITE_URL: https://space.qupda.com

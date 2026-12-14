@@ -2,12 +2,13 @@
 # DigitalOcean App Platform spec for the API.
 # Create the app:   doctl apps create --spec .do/app.yaml
 # Update it later:  doctl apps update <app-id> --spec .do/app.yaml
-# Secrets marked CHANGE_ME must be set in the dashboard (Settings → api → Environment Variables).
-name: qup-space-api
-region: fra
+# Secrets marked CHANGE_ME must be set in the dashboard (Settings → qup-space → Environment Variables).
+# Matches the live app: seashell-app in Amsterdam, API at api.space.qupda.com.
+name: seashell-app
+region: ams
 
 domains:
-  - domain: api.qupspace.com
+  - domain: api.space.qupda.com
     type: PRIMARY
 
 ingress:
@@ -16,10 +17,10 @@ ingress:
         path:
           prefix: /
       component:
-        name: api
+        name: qup-space
 
 services:
-  - name: api
+  - name: qup-space
     github:
       repo: janegil-staff/qup-space
       branch: main
@@ -39,13 +40,13 @@ services:
       - key: PORT
         value: '4000'
       - key: WEB_URL
-        value: https://qupspace.com
+        value: https://space.qupda.com
       - key: CORS_ORIGINS
-        value: https://qupspace.com,https://www.qupspace.com
+        value: https://space.qupda.com
       - key: COOKIE_SAMESITE
         value: lax
       - key: EMAIL_FROM
-        value: Qup Space <no-reply@qupspace.com>
+        value: Qup Space <no-reply@qupda.com>
       - key: SMTP_HOST
         value: smtp.resend.com
       - key: SMTP_PORT

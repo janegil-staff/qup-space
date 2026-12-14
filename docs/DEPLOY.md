@@ -2,18 +2,18 @@
 
 The production setup, all in the EU:
 
-| Part     | Where                                 | Address                    |
-| -------- | ------------------------------------- | -------------------------- |
-| Database | MongoDB Atlas, Frankfurt              | private                    |
-| API      | DigitalOcean App Platform, Frankfurt  | `https://api.qupspace.com` |
-| Web      | Vercel                                | `https://qupspace.com`     |
-| Email    | Resend (SMTP)                         | `no-reply@qupspace.com`    |
-| Mobile   | EAS Build → App Store and Google Play |                            |
+| Part     | Where                                 | Address                       |
+| -------- | ------------------------------------- | ----------------------------- |
+| Database | MongoDB Atlas, Frankfurt              | private                       |
+| API      | DigitalOcean App Platform, Amsterdam  | `https://api.space.qupda.com` |
+| Web      | Vercel                                | `https://space.qupda.com`     |
+| Email    | Resend (SMTP)                         | `no-reply@qupda.com`          |
+| Mobile   | EAS Build → App Store and Google Play |                               |
 
-Using another domain? Replace `qupspace.com` everywhere below, and also in `.do/app.yaml`,
+Using another domain? Replace `space.qupda.com` everywhere below, and also in `.do/app.yaml`,
 `apps/mobile/eas.json` and `.github/workflows/ci.yml`.
 
-Web and API must share a domain (`qupspace.com` + `api.qupspace.com`). Then the login cookie
+Web and API must share a domain (`space.qupda.com` + `api.space.qupda.com`). Then the login cookie
 is "same-site" and works with `COOKIE_SAMESITE=lax`. If you test on the default
 `*.vercel.app` and `*.ondigitalocean.app` addresses first, set `COOKIE_SAMESITE=none` on the API
 until the real domain is connected.
@@ -34,7 +34,7 @@ until the real domain is connected.
 
 ## 2. Email with Resend
 
-1. Sign up at resend.com and add the domain `qupspace.com`.
+1. Sign up at resend.com and add the domain `qupda.com`.
 2. Add the DNS records Resend shows (SPF, DKIM and MX for the `send` subdomain) at your domain
    registrar, and wait until the domain shows **Verified**.
 3. Create an API key with "Sending access". That key is the SMTP password:
@@ -72,10 +72,10 @@ Environment variables (mark the last three as **Encrypted**):
 ```
 NODE_ENV=production
 PORT=4000
-WEB_URL=https://qupspace.com
-CORS_ORIGINS=https://qupspace.com,https://www.qupspace.com
+WEB_URL=https://space.qupda.com
+CORS_ORIGINS=https://space.qupda.com
 COOKIE_SAMESITE=lax
-EMAIL_FROM=Qup Space <no-reply@qupspace.com>
+EMAIL_FROM=Qup Space <no-reply@qupda.com>
 SMTP_HOST=smtp.resend.com
 SMTP_PORT=465
 SMTP_USER=resend
@@ -95,13 +95,13 @@ Keep **one instance**. Real-time events and the "due today" job run inside the A
 run several instances later, add the Socket.IO Redis adapter and move the job to a separate
 worker.
 
-Then **Settings → Domains → Add domain** `api.qupspace.com`. DigitalOcean shows a CNAME record
+Then **Settings → Domains → Add domain** `api.space.qupda.com`. DigitalOcean shows a CNAME record
 to add at your registrar and issues the HTTPS certificate itself.
 
 Check it:
 
 ```bash
-curl https://api.qupspace.com/health
+curl https://api.space.qupda.com/health
 # {"status":"ok","db":"up"}
 ```
 
@@ -121,16 +121,22 @@ Add New → Project → import `janegil-staff/qup-space`, then:
 Environment variables (Production):
 
 ```
-NEXT_PUBLIC_API_URL=https://api.qupspace.com/api/v1
-NEXT_PUBLIC_SITE_URL=https://qupspace.com
-NEXT_PUBLIC_CONTACT_EMAIL=hello@qupspace.com
+NEXT_PUBLIC_API_URL=https://api.space.qupda.com/api/v1
+NEXT_PUBLIC_SITE_URL=https://space.qupda.com
+NEXT_PUBLIC_CONTACT_EMAIL=hello@qupda.com
 NEXT_PUBLIC_DEMO_ENABLED=true
 ```
 
 `NEXT_PUBLIC_*` values are built into the pages, so **redeploy** after changing them.
 
-Then **Settings → Domains**: add `qupspace.com` and `www.qupspace.com` (redirect www to the
-apex) and add the records Vercel shows at your registrar.
+Then **Settings → Domains → Add Existing**: `space.qupda.com`. The nameservers of `qupda.com`
+point to Vercel, so Vercel creates the DNS record by itself. The API's record lives on the same
+DNS page (Vercel → Domains → `qupda.com` → DNS Records):
+
+| Type  | Name        | Value                                   |
+| ----- | ----------- | --------------------------------------- |
+| CNAME | `api.space` | `seashell-app-7hg3s.ondigitalocean.app` |
+| TXT   | `_dmarc`    | `v=DMARC1; p=none;`                     |
 
 The install command lives in `apps/web/vercel.json`: it installs from the repo root with
 `npm ci -w @qup-space/web`, which avoids npm's "Tracker idealTree already exists" error with
@@ -139,7 +145,7 @@ Vercel's default `npm install --prefix=../..` and skips the mobile app's package
 ## 5. Mobile builds
 
 `apps/mobile/eas.json` already points the `preview` and `production` builds at
-`https://api.qupspace.com/api/v1`.
+`https://api.space.qupda.com/api/v1`.
 
 ```bash
 cd apps/mobile
@@ -148,7 +154,8 @@ eas submit --profile production --platform ios
 eas submit --profile production --platform android
 ```
 
-The store listings need the privacy policy URL: `https://qupspace.com/privacy`.
+The store listings need the privacy policy URL: `https://space.qupda.com/privacy`. Store texts,
+reviewer notes and privacy answers are in [STORE.md](STORE.md).
 
 ## Public demo account
 
@@ -175,15 +182,15 @@ screen and land in the seeded _Northwind Studio_ workspace without an account.
 
 ## 6. Check that everything works
 
-1. Open `https://qupspace.com`. The landing page loads, and **Get started** opens sign-up.
-2. Register. The verification email arrives from `no-reply@qupspace.com` and its link opens
-   `https://qupspace.com/verify-email`.
+1. Open `https://space.qupda.com`. The landing page loads, and **Get started** opens sign-up.
+2. Register. The verification email arrives from `no-reply@qupda.com` and its link opens
+   `https://space.qupda.com/verify-email`.
 3. Reload the app: you stay logged in (the refresh cookie works).
 4. Invite a second email address and accept the invite in a private window.
 5. With both windows on the same board, move a task: it moves in the other window too.
 6. On a phone with a production or preview build: log in, allow notifications, assign
    yourself a task from the web and check that the push arrives.
-7. Share `https://qupspace.com` in a chat app and check the preview image.
+7. Share `https://space.qupda.com` in a chat app and check the preview image.
 
 ## Continuous integration
 

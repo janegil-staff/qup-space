@@ -11,21 +11,27 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.qupspace.com/api/v1",
-        "EXPO_PUBLIC_WEB_URL": "https://qupspace.com",
+        "EXPO_PUBLIC_API_URL": "https://api.space.qupda.com/api/v1",
+        "EXPO_PUBLIC_WEB_URL": "https://space.qupda.com",
         "EXPO_PUBLIC_DEMO_ENABLED": "true"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.qupspace.com/api/v1",
-        "EXPO_PUBLIC_WEB_URL": "https://qupspace.com",
+        "EXPO_PUBLIC_API_URL": "https://api.space.qupda.com/api/v1",
+        "EXPO_PUBLIC_WEB_URL": "https://space.qupda.com",
         "EXPO_PUBLIC_DEMO_ENABLED": "true"
       }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
+      "ios": {}
+    }
   }
 }

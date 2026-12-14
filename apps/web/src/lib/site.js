@@ -8,7 +8,7 @@ export const SITE_NAME = 'Qup Space';
 /** Show "Try the demo" buttons. Turn on together with DEMO_ENABLED on the API. */
 export const DEMO_ENABLED = process.env.NEXT_PUBLIC_DEMO_ENABLED === 'true';
 export const SITE_TAGLINE = 'Projects, tasks and teamwork in one calm space.';
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@qupspace.com';
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@qupda.com';
 export const COMPANY = {
   name: 'Qup DA',
   city: 'Oslo',
