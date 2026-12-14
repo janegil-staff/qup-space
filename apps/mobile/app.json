@@ -51,8 +51,14 @@
     ],
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "19d380db-d4c1-4b3b-87b7-41553a78693e"
+      },
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
       }
-    }
+    },
+    "owner": "janstovr"
   }
 }
