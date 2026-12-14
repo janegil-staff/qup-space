@@ -2,10 +2,21 @@
 'use client';
 
 import clsx from 'clsx';
-import { Bell, Check, ChevronsUpDown, Home, LogOut, Plus, UserRound, Users } from 'lucide-react';
+import {
+  Bell,
+  Check,
+  ChevronsUpDown,
+  Home,
+  LogOut,
+  Plus,
+  Search,
+  UserRound,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useShortcutLabel } from './CommandPalette';
 import { CreateProjectModal, CreateWorkspaceModal } from './CreateModals';
 import { Avatar } from './ui/Avatar';
 import { LogoMark } from './ui/Logo';
@@ -98,7 +109,8 @@ function NavLink({ href, icon: Icon, active, children, badge }) {
   );
 }
 
-export function Sidebar({ workspaceId, onNavigate }) {
+export function Sidebar({ workspaceId, onNavigate, onSearch }) {
+  const shortcut = useShortcutLabel();
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
@@ -116,6 +128,19 @@ export function Sidebar({ workspaceId, onNavigate }) {
       onClick={(e) => e.target.closest('a') && onNavigate?.()}
     >
       <WorkspaceSwitcher workspaceId={workspaceId} onCreate={() => setCreatingWorkspace(true)} />
+
+      {onSearch && (
+        <button
+          onClick={onSearch}
+          className="mt-3 flex h-9 w-full items-center gap-2.5 rounded-lg bg-white/[.04] px-2.5 text-sm text-fg-3 ring-1 ring-inset ring-line transition-colors hover:bg-white/[.07] hover:text-fg-2"
+        >
+          <Search className="h-4 w-4" />
+          <span className="flex-1 text-left">Search…</span>
+          <kbd className="rounded bg-white/[.06] px-1.5 py-0.5 font-sans text-[11px] ring-1 ring-line">
+            {shortcut}
+          </kbd>
+        </button>
+      )}
 
       <div className="mt-5 space-y-0.5">
         <NavLink href={base} icon={Home} active={pathname === base}>

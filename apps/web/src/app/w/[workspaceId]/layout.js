@@ -1,10 +1,12 @@
 // apps/web/src/app/w/[workspaceId]/layout.js
 'use client';
 
-import { MailWarning, Menu as MenuIcon } from 'lucide-react';
+import { MailWarning, Menu as MenuIcon, Search } from 'lucide-react';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { CommandPalette, usePaletteShortcut } from '@/components/CommandPalette';
+import { CreateProjectModal } from '@/components/CreateModals';
 import { Sidebar } from '@/components/Sidebar';
 import { LogoMark } from '@/components/ui/Logo';
 import { NightSurface } from '@/components/ui/Surface';
@@ -44,6 +46,9 @@ export default function WorkspaceLayout({ children }) {
   const pathname = usePathname();
   const { status, user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [creatingProject, setCreatingProject] = useState(false);
+  usePaletteShortcut(setPaletteOpen);
   const { data: workspace, error } = useWorkspace(status === 'authenticated' ? workspaceId : null);
 
   useEffect(() => {
@@ -82,14 +87,21 @@ export default function WorkspaceLayout({ children }) {
       <RealtimeProvider workspaceId={workspaceId}>
         <div className="app-night flex h-screen overflow-hidden bg-surface text-fg-2">
           <div className="hidden lg:block">
-            <Sidebar workspaceId={workspaceId} />
+            <Sidebar workspaceId={workspaceId} onSearch={() => setPaletteOpen(true)} />
           </div>
 
           {mobileOpen && (
             <div className="fixed inset-0 z-40 lg:hidden">
               <div className="absolute inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
               <div className="relative h-full w-64">
-                <Sidebar workspaceId={workspaceId} onNavigate={() => setMobileOpen(false)} />
+                <Sidebar
+                  workspaceId={workspaceId}
+                  onNavigate={() => setMobileOpen(false)}
+                  onSearch={() => {
+                    setMobileOpen(false);
+                    setPaletteOpen(true);
+                  }}
+                />
               </div>
             </div>
           )}
@@ -103,12 +115,32 @@ export default function WorkspaceLayout({ children }) {
                 <MenuIcon className="h-5 w-5" />
               </button>
               <LogoMark className="h-6 w-6" />
-              <span className="truncate text-sm font-semibold">{workspace?.name}</span>
+              <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                {workspace?.name}
+              </span>
+              <button
+                onClick={() => setPaletteOpen(true)}
+                className="rounded-md p-1.5 text-fg-2 hover:bg-white/[.06]"
+                aria-label="Search"
+              >
+                <Search className="h-5 w-5" />
+              </button>
             </div>
             {user && !user.emailVerified && <VerifyBanner />}
             <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
           </div>
         </div>
+        <CommandPalette
+          workspaceId={workspaceId}
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          onCreateProject={() => setCreatingProject(true)}
+        />
+        <CreateProjectModal
+          workspaceId={workspaceId}
+          open={creatingProject}
+          onClose={() => setCreatingProject(false)}
+        />
       </RealtimeProvider>
     </NightSurface>
   );

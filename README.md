@@ -198,6 +198,10 @@ with `subtaskCount: { total, done }`; use `?parentId=<id>` to list a task's subt
 - **Data:** TanStack Query hooks in `src/lib/queries.js`. Drag and drop updates the board
   immediately and sends `POST /tasks/:id/move`; on error the board reloads the real order.
 - **Validation:** forms use the same zod schemas as the API (`@qup-space/shared`).
+- **Search (⌘K):** press ⌘K (Ctrl K on Windows and Linux), or `/` when you're not typing, or click
+  "Search…" in the sidebar. With nothing typed it lists your projects and quick actions; as you type it
+  shows tasks, projects and people from `GET /search`. Arrow keys move, Enter opens (a task opens in
+  the board's drawer), Esc closes. The palette lives in `src/components/CommandPalette.js`.
 - **Design:** one dark "night" palette across the landing page, auth pages and the app (deep indigo,
   iris accent, Geist font, Bricolage Grotesque for big headlines). Tokens are in `src/app/globals.css`:
   inside the app use the semantic ones — `bg-surface` (page), `bg-panel` (cards, bars, modals),
@@ -244,6 +248,7 @@ the Android emulator needs `10.0.2.2`, and a real phone with Expo Go needs your 
 | Task                                   | Edit status, priority, due date, assignees, labels, description and subtasks (saves as you go)  |
 | Team                                   | Members and roles; admins can invite                                                            |
 | Account                                | Switch or create workspaces, log out                                                            |
+| Search                                 | Search button on every tab: tasks, projects and people; type a key like `WEB-12` to jump to it  |
 
 - **Session:** the app sends `X-Client: mobile`, so the API returns the refresh token in the body.
   It is stored in the device keychain (`expo-secure-store`) and rotated on every refresh.
@@ -254,6 +259,23 @@ the Android emulator needs `10.0.2.2`, and a real phone with Expo Go needs your 
   and spread `inputProps` on any raw `TextInput` for the dark keyboard.
 - **React version:** the root `package.json` pins React with `overrides`, so Expo and Next.js share
   one copy (`react@19.3.0`). Keep them in step when upgrading Expo.
+
+## Search API
+
+| Method | Path                                     | Min. role | Query             | Result                                |
+| ------ | ---------------------------------------- | --------- | ----------------- | ------------------------------------- |
+| GET    | `/api/v1/workspaces/:workspaceId/search` | guest     | `q, limit?` (≤20) | `{ query, tasks, projects, members }` |
+
+- **Tasks** match on title, key and description; each result carries its status (name, colour,
+  category) and project, so the apps can show it without another request. A task key in any form
+  (`WEB-12`, `web 12`, `web12`) always comes first.
+- **Ranking:** exact match, then "starts with", then a word that starts with the query, then
+  anywhere; title before key before description; open tasks before finished ones, then most
+  recently updated. The ranking is in `src/services/search.js` and has its own unit tests.
+- **Projects** (name, key) and **members** (name, email) return up to 5 each. Archived projects
+  and their tasks are included and marked `archived: true`.
+- Input is matched literally (regex characters are escaped), and it is rate limited to 120
+  requests a minute; the apps wait until you stop typing before they ask.
 
 ## Comments, activity and inbox
 
@@ -360,4 +382,6 @@ builds with EAS. CI runs in GitHub Actions (`.github/workflows/ci.yml`).
 6. ✅ Comments, activity history and inbox
 7. ✅ Landing page, privacy and terms, production deployment (free beta)
 8. ✅ Account settings: name, email, password, log out everywhere, data export, account deletion
-9. Paid plans with Stripe, when there are users who want more
+9. ✅ Search: ⌘K command palette on web, search screen on mobile
+10. List and calendar views
+11. Paid plans with Stripe, when there are users who want more

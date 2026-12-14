@@ -24,3 +24,6 @@ export const emailLimiter = limiter(60, 5);
 
 /** Workspace invites: enough to invite a whole team, not enough to spam. */
 export const inviteLimiter = limiter(60, 50);
+
+/** Search runs as you type (debounced in the apps): a few requests a second at most. */
+export const searchLimiter = limiter(1, 120);

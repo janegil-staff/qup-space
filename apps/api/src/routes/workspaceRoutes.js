@@ -2,6 +2,7 @@
 import {
   createWorkspaceSchema,
   inviteMemberSchema,
+  searchQuerySchema,
   transferOwnershipSchema,
   updateMemberRoleSchema,
   updateWorkspaceSchema,
@@ -9,11 +10,13 @@ import {
 import { Router } from 'express';
 import * as invites from '../controllers/inviteController.js';
 import * as members from '../controllers/memberController.js';
+import * as search from '../controllers/searchController.js';
 import * as tasks from '../controllers/taskController.js';
 import * as workspaces from '../controllers/workspaceController.js';
-import { inviteLimiter } from '../middleware/rateLimit.js';
+import { inviteLimiter, searchLimiter } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
+import { validateQuery } from '../middleware/validateQuery.js';
 import { requireWorkspace } from '../middleware/workspaceAccess.js';
 import commentRoutes from './commentRoutes.js';
 import projectRoutes from './projectRoutes.js';
@@ -60,6 +63,13 @@ router.post(
 router.delete('/:workspaceId/invites/:inviteId', requireWorkspace('admin'), invites.revoke);
 
 router.get('/:workspaceId/my-tasks', requireWorkspace('guest'), tasks.mine);
+router.get(
+  '/:workspaceId/search',
+  searchLimiter,
+  requireWorkspace('guest'),
+  validateQuery(searchQuerySchema),
+  search.search,
+);
 router.use('/:workspaceId/projects', projectRoutes);
 router.use('/:workspaceId/tasks', taskRoutes);
 router.use('/:workspaceId/comments', commentRoutes);

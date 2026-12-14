@@ -1,12 +1,26 @@
 // apps/mobile/src/components/Header.js
 import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft, Search } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, text } from '../theme';
 
-/** Large-title header used at the top of tab screens. */
-export function LargeHeader({ title, subtitle, right }) {
+/** Round search button that opens the search screen. */
+export function SearchButton() {
+  return (
+    <Pressable
+      onPress={() => router.push('/search')}
+      hitSlop={8}
+      accessibilityLabel="Search"
+      style={({ pressed }) => [s.searchBtn, pressed && { opacity: 0.7 }]}
+    >
+      <Search size={18} color={colors.text2} />
+    </Pressable>
+  );
+}
+
+/** Large-title header used at the top of tab screens, with search on the right. */
+export function LargeHeader({ title, subtitle, right, search = true }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[s.large, { paddingTop: insets.top + 12 }]}>
@@ -18,7 +32,10 @@ export function LargeHeader({ title, subtitle, right }) {
         )}
         <Text style={text.title}>{title}</Text>
       </View>
-      {right}
+      <View style={s.actions}>
+        {search && <SearchButton />}
+        {right}
+      </View>
     </View>
   );
 }
@@ -70,4 +87,15 @@ const s = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   backBtn: { padding: 2 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 2 },
+  searchBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
 });

@@ -33,6 +33,7 @@ export default function AppLayout() {
         >
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="project/[projectId]" />
+          <Stack.Screen name="search" options={{ animation: 'fade' }} />
           <Stack.Screen name="task/[taskId]" options={{ presentation: 'modal' }} />
         </Stack>
       </Realtime>

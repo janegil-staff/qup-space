@@ -1,7 +1,7 @@
 // apps/web/src/lib/queries.js
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { del, get, patch, post } from './api';
 
@@ -18,6 +18,7 @@ export const keys = {
   comments: (ws, t) => ['comments', ws, t],
   activity: (ws, t) => ['activity', ws, t],
   notifications: (ws) => ['notifications', ws],
+  search: (ws, q) => ['search', ws, q],
 };
 
 const onError = (err) => toast.error(err.message);
@@ -148,6 +149,17 @@ export function useTask(ws, taskId) {
     queryKey: keys.task(ws, taskId),
     queryFn: () => get(`/workspaces/${ws}/tasks/${taskId}`).then((d) => d.task),
     enabled: Boolean(ws && taskId),
+  });
+}
+
+/** Workspace search for the ⌘K palette. Keeps the previous results on screen while typing. */
+export function useSearch(ws, q) {
+  return useQuery({
+    queryKey: keys.search(ws, q),
+    queryFn: () => get(`/workspaces/${ws}/search?q=${encodeURIComponent(q)}&limit=8`),
+    enabled: Boolean(ws && q),
+    placeholderData: keepPreviousData,
+    staleTime: 15_000,
   });
 }
 

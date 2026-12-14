@@ -5,4 +5,5 @@ export * from './comments.js';
 export * from './notifications.js';
 export * from './projects.js';
 export * from './roles.js';
+export * from './search.js';
 export * from './workspaces.js';
