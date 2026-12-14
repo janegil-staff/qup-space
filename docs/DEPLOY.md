@@ -132,6 +132,10 @@ NEXT_PUBLIC_DEMO_ENABLED=true
 Then **Settings → Domains**: add `qupspace.com` and `www.qupspace.com` (redirect www to the
 apex) and add the records Vercel shows at your registrar.
 
+The install command lives in `apps/web/vercel.json`: it installs from the repo root with
+`npm ci -w @qup-space/web`, which avoids npm's "Tracker idealTree already exists" error with
+Vercel's default `npm install --prefix=../..` and skips the mobile app's packages.
+
 ## 5. Mobile builds
 
 `apps/mobile/eas.json` already points the `preview` and `production` builds at

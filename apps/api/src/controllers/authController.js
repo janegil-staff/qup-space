@@ -127,10 +127,13 @@ export async function verifyEmail(req, res) {
   if (!user)
     throw AppError.badRequest('This link is invalid or has expired', undefined, 'INVALID_TOKEN');
 
-  user.emailVerifiedAt = new Date();
-  user.emailVerificationTokenHash = undefined;
-  user.emailVerificationExpires = undefined;
-  await user.save();
+  // The token stays valid until it expires, so opening the link twice (two tabs, a double
+  // click, a mail app that opens links twice) still says "verified" instead of an error.
+  // It can only ever verify this one address, and a new link replaces it.
+  if (!user.emailVerifiedAt) {
+    user.emailVerifiedAt = new Date();
+    await user.save();
+  }
 
   res.json({ user });
 }

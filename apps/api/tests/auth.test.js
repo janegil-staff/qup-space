@@ -208,7 +208,7 @@ describe('logout', () => {
 });
 
 describe('email verification', () => {
-  it('verifies with the emailed token, once', async () => {
+  it('verifies with the emailed token, and the link keeps working until it expires', async () => {
     await registerWeb();
     const token = tokenFromLastEmail();
 
@@ -216,9 +216,11 @@ describe('email verification', () => {
     expect(res.status).toBe(200);
     expect(res.body.user.emailVerified).toBe(true);
 
+    // Opening the same link again (two tabs, a double click) still answers "verified".
     const again = await request(app).post(`${API}/verify-email`).send({ token });
-    expect(again.status).toBe(400);
-    expect(again.body.error.code).toBe('INVALID_TOKEN');
+    expect(again.status).toBe(200);
+    expect(again.body.user.emailVerified).toBe(true);
+    expect(again.body.user.emailVerifiedAt).toBe(res.body.user.emailVerifiedAt);
   });
 
   it('rejects an expired token', async () => {

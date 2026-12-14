@@ -38,7 +38,8 @@ function Verify() {
     );
   }
 
-  const ok = state.status === 'done';
+  // An old or expired link, but this browser is logged in as someone who is already verified.
+  const ok = state.status === 'done' || (authStatus === 'authenticated' && user?.emailVerified);
   return (
     <div className="text-center">
       <StatusIcon icon={ok ? CheckCircle2 : XCircle} tone={ok ? 'ok' : 'error'} />
