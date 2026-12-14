@@ -27,7 +27,9 @@ export default function Inbox() {
       style={{ backgroundColor: colors.canvas }}
       data={data.notifications}
       keyExtractor={(n) => n.id}
-      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+      refreshControl={
+        <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.muted} />
+      }
       contentContainerStyle={{ paddingBottom: 32 }}
       ListHeaderComponent={
         <LargeHeader
@@ -52,12 +54,12 @@ export default function Inbox() {
             s.row,
             index === 0 && s.first,
             index === data.notifications.length - 1 && s.last,
-            !n.readAt && { backgroundColor: '#f5f7ff' },
+            !n.readAt && { backgroundColor: colors.unread },
             pressed && { opacity: 0.8 },
           ]}
         >
           {n.actor ? (
-            <Avatar user={n.actor} size={40} />
+            <Avatar user={n.actor} size={40} ring={n.readAt ? colors.card : colors.unread} />
           ) : (
             <View style={s.dueIcon}>
               <CalendarClock size={20} color={colors.amber} />
@@ -97,7 +99,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
     marginHorizontal: 16,
     padding: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
@@ -113,5 +115,5 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brand },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brandText },
 });

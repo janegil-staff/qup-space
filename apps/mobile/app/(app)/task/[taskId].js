@@ -33,7 +33,7 @@ import {
   useUpdateTask,
 } from '../../../src/lib/queries';
 import { useCurrentWorkspace } from '../../../src/lib/workspace';
-import { colors, mono, radius, text } from '../../../src/theme';
+import { colors, inputProps, mono, radius, text } from '../../../src/theme';
 
 function Section({ title, children, right }) {
   return (
@@ -58,7 +58,7 @@ function Draft({ value, onSave, style, multiline, placeholder, editable }) {
       onBlur={() => draft !== (value ?? '') && onSave(draft)}
       multiline={multiline}
       placeholder={placeholder}
-      placeholderTextColor={colors.muted}
+      {...inputProps}
       blurOnSubmit={!multiline}
       style={style}
     />
@@ -127,7 +127,7 @@ export default function TaskScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#fff' }}>
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <View style={[s.top, { paddingTop: insets.top + 8 }]}>
         <View style={[s.dot, { backgroundColor: task.project.color }]} />
         <Text style={text.small} numberOfLines={1}>
@@ -234,7 +234,7 @@ export default function TaskScreen() {
             right={
               canEdit && (
                 <Pressable onPress={() => setPicking(true)} hitSlop={8}>
-                  <Text style={{ color: colors.brand, fontWeight: '600' }}>Edit</Text>
+                  <Text style={{ color: colors.brandText, fontWeight: '600' }}>Edit</Text>
                 </Pressable>
               )
             }
@@ -245,7 +245,7 @@ export default function TaskScreen() {
               <View style={{ gap: 10 }}>
                 {task.assignees.map((a) => (
                   <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <Avatar user={a} size={30} />
+                    <Avatar user={a} size={30} ring={colors.canvas} />
                     <Text style={text.body}>{a.name}</Text>
                   </View>
                 ))}
@@ -306,7 +306,7 @@ export default function TaskScreen() {
                     style={s.subRow}
                   >
                     <View style={[s.check, sub.completedAt && s.checked]}>
-                      {sub.completedAt && <Check size={13} color="#fff" strokeWidth={3} />}
+                      {sub.completedAt && <Check size={13} color={colors.canvas} strokeWidth={3} />}
                     </View>
                     <Text
                       style={[
@@ -329,7 +329,7 @@ export default function TaskScreen() {
                       value={subtask}
                       onChangeText={setSubtask}
                       placeholder="Add a subtask"
-                      placeholderTextColor={colors.muted}
+                      {...inputProps}
                       onSubmitEditing={addSubtask}
                       blurOnSubmit={false}
                       returnKeyType="done"
@@ -351,9 +351,9 @@ export default function TaskScreen() {
             .filter((m) => m.role !== 'guest' || assigned.has(m.id))
             .map((m) => (
               <Pressable key={m.id} onPress={() => toggleAssignee(m.id)} style={s.memberRow}>
-                <Avatar user={m} size={34} />
+                <Avatar user={m} size={34} ring={colors.card} />
                 <Text style={[text.body, { flex: 1 }]}>{m.name}</Text>
-                {assigned.has(m.id) && <Check size={20} color={colors.brand} />}
+                {assigned.has(m.id) && <Check size={20} color={colors.brandText} />}
               </Pressable>
             ))}
         </ScrollView>
@@ -374,17 +374,12 @@ const s = StyleSheet.create({
   },
   dot: { width: 10, height: 10, borderRadius: 3 },
   iconBtn: { padding: 6 },
-  title: { fontSize: 22, fontWeight: '700', color: colors.text, letterSpacing: -0.3, padding: 0 },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.text2,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
+  title: { fontSize: 24, fontWeight: '800', color: colors.text, letterSpacing: -0.6, padding: 0 },
+  sectionTitle: text.overline,
   input: {
     borderWidth: 1,
     borderColor: colors.border,
+    backgroundColor: colors.raised,
     borderRadius: radius.md,
     paddingHorizontal: 14,
     minHeight: 46,
@@ -397,10 +392,10 @@ const s = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: '#cbd5e1',
+    borderColor: colors.muted,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checked: { backgroundColor: '#22c55e', borderColor: '#22c55e' },
+  checked: { backgroundColor: colors.green, borderColor: colors.green },
   memberRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
 });

@@ -56,7 +56,9 @@ export default function Today() {
       sections={sections}
       keyExtractor={(t) => t.id}
       stickySectionHeadersEnabled={false}
-      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+      refreshControl={
+        <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.muted} />
+      }
       ListHeaderComponent={
         <View>
           <LargeHeader
@@ -68,7 +70,7 @@ export default function Today() {
               icon={Inbox}
               label="Assigned"
               value={tasks.length}
-              color={colors.brand}
+              color={colors.brandText}
               bg={colors.brandSoft}
             />
             <Stat
@@ -116,8 +118,10 @@ const s = StyleSheet.create({
   stats: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginBottom: 8 },
   stat: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
     borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: 12,
     gap: 4,
     ...shadow,
@@ -129,15 +133,12 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  statValue: { fontSize: 24, fontWeight: '700', color: colors.text, marginTop: 4 },
-  section: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.text2,
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 8,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+  statValue: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: colors.text,
+    marginTop: 6,
+    letterSpacing: -0.8,
   },
+  section: { ...text.overline, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 10 },
 });

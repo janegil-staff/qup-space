@@ -51,7 +51,7 @@ export async function registerForPush() {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Qup Space',
       importance: Notifications.AndroidImportance.HIGH,
-      lightColor: '#4f46e5',
+      lightColor: '#6d5efc',
     });
   }
 

@@ -5,7 +5,7 @@ import { loginSchema } from '@qup-space/shared';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect } from 'react';
-import { AuthHeading, FormError } from '@/components/AuthHeading';
+import { AuthHeading, authLink, FormError } from '@/components/AuthHeading';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Input';
 import { useAuth } from '@/lib/auth';
@@ -49,10 +49,7 @@ function LoginForm() {
           htmlFor="password"
           error={errors.password}
           action={
-            <Link
-              href="/forgot-password"
-              className="text-[13px] font-medium text-brand-600 hover:text-brand-700"
-            >
+            <Link href="/forgot-password" className={`text-[13px] ${authLink}`}>
               Forgot password?
             </Link>
           }
@@ -63,11 +60,11 @@ function LoginForm() {
           Log in
         </Button>
       </form>
-      <p className="mt-8 text-center text-sm text-slate-500">
+      <p className="mt-8 text-center text-sm text-haze">
         New to Qup Space?{' '}
         <Link
           href={`/register${next !== '/app' ? `?next=${encodeURIComponent(next)}` : ''}`}
-          className="font-medium text-brand-600 hover:text-brand-700"
+          className={authLink}
         >
           Create an account
         </Link>

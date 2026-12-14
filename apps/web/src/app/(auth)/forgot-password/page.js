@@ -5,7 +5,7 @@ import { forgotPasswordSchema } from '@qup-space/shared';
 import { MailCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { AuthHeading, FormError } from '@/components/AuthHeading';
+import { AuthHeading, authLink, FormError, StatusIcon } from '@/components/AuthHeading';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Input';
 import { post } from '@/lib/api';
@@ -25,14 +25,12 @@ export default function ForgotPasswordPage() {
   if (sentTo) {
     return (
       <div className="text-center">
-        <span className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-          <MailCheck className="h-6 w-6" />
-        </span>
+        <StatusIcon icon={MailCheck} />
         <AuthHeading
           title="Check your email"
           subtitle={`If an account exists for ${sentTo}, we've sent a link to reset your password. It's valid for 1 hour.`}
         />
-        <Link href="/login" className="text-sm font-medium text-brand-600 hover:text-brand-700">
+        <Link href="/login" className={`text-sm ${authLink}`}>
           Back to log in
         </Link>
       </div>
@@ -54,8 +52,8 @@ export default function ForgotPasswordPage() {
           Send reset link
         </Button>
       </form>
-      <p className="mt-8 text-center text-sm">
-        <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700">
+      <p className="mt-8 text-center text-sm text-haze">
+        <Link href="/login" className={authLink}>
           Back to log in
         </Link>
       </p>

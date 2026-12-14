@@ -18,7 +18,7 @@ export default function ForgotPassword() {
   });
 
   const back = (
-    <Link href="/login" style={{ color: colors.brand, fontWeight: '600', fontSize: 15 }}>
+    <Link href="/login" style={{ color: colors.brandText, fontWeight: '600', fontSize: 15 }}>
       Back to log in
     </Link>
   );

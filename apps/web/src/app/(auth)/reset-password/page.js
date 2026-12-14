@@ -6,7 +6,7 @@ import { CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { AuthHeading, FormError } from '@/components/AuthHeading';
+import { AuthHeading, authLink, FormError, StatusIcon } from '@/components/AuthHeading';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Input';
 import { post } from '@/lib/api';
@@ -28,14 +28,12 @@ function ResetForm() {
   if (done) {
     return (
       <div className="text-center">
-        <span className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-          <CheckCircle2 className="h-6 w-6" />
-        </span>
+        <StatusIcon icon={CheckCircle2} tone="ok" />
         <AuthHeading
           title="Password updated"
           subtitle="You've been signed out everywhere. Log in with your new password."
         />
-        <Link href="/login" className="text-sm font-medium text-brand-600 hover:text-brand-700">
+        <Link href="/login" className={`text-sm ${authLink}`}>
           Go to log in
         </Link>
       </div>

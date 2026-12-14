@@ -2,7 +2,7 @@
   "name": "qup-space",
   "version": "0.1.0",
   "private": true,
-  "description": "Qup Space \u2014 work management for small teams (API, web and mobile)",
+  "description": "Qup Space — work management for small teams (API, web and mobile)",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -18,7 +18,8 @@
     "test": "npm test --workspaces --if-present",
     "test:api": "npm test -w @qup-space/api",
     "format": "prettier --write \"**/*.{js,json,md}\" --ignore-path .gitignore",
-    "dev:mobile": "npm start -w @qup-space/mobile"
+    "dev:mobile": "npm run go -w @qup-space/mobile",
+    "dev:mobile:build": "npm start -w @qup-space/mobile"
   },
   "devDependencies": {
     "prettier": "^3.4.0",

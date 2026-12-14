@@ -11,7 +11,11 @@ export function LargeHeader({ title, subtitle, right }) {
   return (
     <View style={[s.large, { paddingTop: insets.top + 12 }]}>
       <View style={{ flex: 1 }}>
-        {subtitle && <Text style={[text.small, { marginBottom: 2 }]}>{subtitle}</Text>}
+        {subtitle && (
+          <Text style={[text.small, { marginBottom: 4 }]} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        )}
         <Text style={text.title}>{title}</Text>
       </View>
       {right}
@@ -52,8 +56,8 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingHorizontal: 20,
-    paddingBottom: 14,
-    backgroundColor: colors.canvas,
+    paddingBottom: 16,
+    backgroundColor: 'transparent',
   },
   back: {
     flexDirection: 'row',
@@ -61,7 +65,7 @@ const s = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingBottom: 10,
-    backgroundColor: '#fff',
+    backgroundColor: colors.canvas,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },

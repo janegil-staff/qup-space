@@ -199,6 +199,9 @@ with `subtaskCount: { total, done }`; use `?parentId=<id>` to list a task's subt
   immediately and sends `POST /tasks/:id/move`; on error the board reloads the real order.
 - **Validation:** forms use the same zod schemas as the API (`@qup-space/shared`).
 - **Design:** dark sidebar, light content, Geist font, indigo accent. Theme tokens are in `src/app/globals.css`.
+  The landing page and the auth pages use the darker "night" palette (`night-*`, `iris`, `haze`, `paper`).
+  Inside the auth layout, `<NightSurface>` (`src/components/ui/Surface.js`) switches `Button`, `Input`,
+  `Field` and `FormError` to their dark styles, so the forms need no extra props.
 
 ### Pages
 
@@ -217,8 +220,12 @@ with `subtaskCount: { total, done }`; use `?parentId=<id>` to list a task's subt
 ```bash
 cp apps/mobile/.env.example apps/mobile/.env   # set EXPO_PUBLIC_API_URL
 npm run dev:api                                # terminal 1
-npm run dev:mobile                             # terminal 2, then press i (iOS), a (Android) or scan the QR code
+npm run dev:mobile                             # terminal 2 (Expo Go), then press i (iOS), a (Android) or scan the QR code
 ```
+
+`dev:mobile` opens the app in Expo Go. Once you have a development build installed (see push
+notifications below), use `npm run dev:mobile:build` instead. Add `-c` after `npx expo start` in
+`apps/mobile` to clear the Metro cache.
 
 `EXPO_PUBLIC_API_URL` must be reachable from the phone: `localhost` works in the iOS simulator,
 the Android emulator needs `10.0.2.2`, and a real phone with Expo Go needs your computer's LAN IP
@@ -238,6 +245,9 @@ the Android emulator needs `10.0.2.2`, and a real phone with Expo Go needs your 
   It is stored in the device keychain (`expo-secure-store`) and rotated on every refresh.
 - **Real-time:** same Socket.IO events as the web app, plus presence on the board; reconnects when
   the app returns to the foreground.
+- **Design:** the same night palette as the landing page (deep indigo, iris accent), always dark.
+  Colours live in `src/theme.js`; use `colors.brandText` for iris text and icons on dark surfaces
+  and spread `inputProps` on any raw `TextInput` for the dark keyboard.
 - **React version:** the root `package.json` pins React with `overrides`, so Expo and Next.js share
   one copy (`react@19.3.0`). Keep them in step when upgrading Expo.
 

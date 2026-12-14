@@ -23,7 +23,7 @@ import {
   useEditComment,
 } from '../lib/queries';
 import { useCurrentWorkspace } from '../lib/workspace';
-import { colors, radius, text } from '../theme';
+import { colors, inputProps, radius, text } from '../theme';
 import { Avatar, priorityLabel } from './ui';
 
 const names = (list = []) => list.map((u) => u.name).join(', ');
@@ -103,7 +103,7 @@ function Comment({ comment, workspaceId, taskId, isMine, canModerate }) {
 
   return (
     <View style={s.commentRow}>
-      <Avatar user={comment.author} size={32} />
+      <Avatar user={comment.author} size={32} ring={colors.canvas} />
       <Pressable onLongPress={options} delayLongPress={300} style={s.bubble}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Text style={s.author}>{comment.author?.name ?? 'Someone'}</Text>
@@ -114,6 +114,7 @@ function Comment({ comment, workspaceId, taskId, isMine, canModerate }) {
         </View>
         {editing ? (
           <TextInput
+            {...inputProps}
             value={draft}
             onChangeText={setDraft}
             onBlur={save}
@@ -167,7 +168,7 @@ export function Timeline({ taskId }) {
             />
           ) : (
             <View key={`a${item.id}`} style={s.activityRow}>
-              <Avatar user={item.actor} size={20} />
+              <Avatar user={item.actor} size={20} ring={colors.canvas} />
               <Text style={[text.small, { flex: 1, lineHeight: 19 }]}>
                 <Text style={{ fontWeight: '600', color: colors.text }}>
                   {item.actor?.name ?? 'Someone'}
@@ -206,39 +207,33 @@ export function Composer({ taskId }) {
       <TextInput
         value={body}
         onChangeText={setBody}
+        {...inputProps}
         placeholder="Write a comment…"
-        placeholderTextColor={colors.muted}
         multiline
         style={s.input}
       />
       <Pressable
         onPress={send}
         disabled={!body.trim() || add.isPending}
-        style={[s.send, (!body.trim() || add.isPending) && { backgroundColor: '#e2e8f0' }]}
+        style={[s.send, (!body.trim() || add.isPending) && { backgroundColor: colors.raised }]}
         accessibilityLabel="Send comment"
       >
-        <SendHorizontal size={18} color={body.trim() ? '#fff' : colors.muted} />
+        <SendHorizontal size={18} color={body.trim() ? colors.onBrand : colors.muted} />
       </Pressable>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.text2,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
+  sectionTitle: text.overline,
   activityRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 5 },
   commentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 6 },
   bubble: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.card,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: '#eef0f3',
+    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 9,
   },
@@ -249,7 +244,7 @@ const s = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 14,
     paddingTop: 10,
-    backgroundColor: '#fff',
+    backgroundColor: colors.ink,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
   },
@@ -258,7 +253,7 @@ const s = StyleSheet.create({
     minHeight: 42,
     maxHeight: 140,
     borderRadius: 21,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: colors.raised,
     paddingHorizontal: 16,
     paddingTop: 11,
     paddingBottom: 11,

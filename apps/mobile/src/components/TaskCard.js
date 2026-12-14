@@ -10,7 +10,7 @@ export function TaskCard({ task, onPress, onLongPress }) {
   const overdue = isOverdue(task.dueDate, task.completedAt);
   const subs = task.subtaskCount ?? { total: 0, done: 0 };
   return (
-    <Card onPress={onPress} onLongPress={onLongPress} style={{ gap: 6 }}>
+    <Card onPress={onPress} onLongPress={onLongPress} style={{ gap: 7 }}>
       <View style={s.row}>
         <Text style={text.mono}>{task.key}</Text>
         <PriorityIcon priority={task.priority} size={14} />
@@ -51,7 +51,7 @@ export function TaskCard({ task, onPress, onLongPress }) {
               </View>
             )}
           </View>
-          <AvatarStack users={task.assignees ?? []} size={24} />
+          <AvatarStack users={task.assignees ?? []} size={24} ring={colors.card} />
         </View>
       )}
     </Card>
@@ -93,7 +93,7 @@ const s = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: colors.text2,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: colors.raised,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,

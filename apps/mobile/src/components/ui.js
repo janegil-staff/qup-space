@@ -1,5 +1,5 @@
 // apps/mobile/src/components/ui.js
-// Small component kit for the mobile app, styled like the web app.
+// Small component kit for the mobile app, in the night style of the landing page.
 import { X } from 'lucide-react-native';
 import { forwardRef } from 'react';
 import {
@@ -14,9 +14,17 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, {
+  Circle,
+  Defs,
+  LinearGradient,
+  Path,
+  RadialGradient,
+  Rect,
+  Stop,
+} from 'react-native-svg';
 import { initials } from '../lib/format';
-import { colors, radius, shadow, space, text } from '../theme';
+import { colors, inputProps, radius, shadow, space, text } from '../theme';
 
 // ---------------------------------------------------------------- brand
 
@@ -25,8 +33,8 @@ export function LogoMark({ size = 32 }) {
     <Svg width={size} height={size} viewBox="0 0 32 32">
       <Defs>
         <LinearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#6366f1" />
-          <Stop offset="1" stopColor="#4338ca" />
+          <Stop offset="0" stopColor="#7d70ff" />
+          <Stop offset="1" stopColor="#5a4be8" />
         </LinearGradient>
       </Defs>
       <Rect width="32" height="32" rx="9" fill="url(#g)" />
@@ -37,10 +45,15 @@ export function LogoMark({ size = 32 }) {
         height="14"
         rx="3.5"
         fill="none"
-        stroke="#fff"
+        stroke={colors.onBrand}
         strokeWidth="2.4"
       />
-      <Path d="M19.5 19.5 23.5 23.5" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      <Path
+        d="M19.5 19.5 23.5 23.5"
+        stroke={colors.onBrand}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
     </Svg>
   );
 }
@@ -83,12 +96,26 @@ export function Button({
 }
 
 const buttonVariants = {
-  primary: { container: { backgroundColor: colors.brand }, text: { color: '#fff' } },
+  primary: {
+    container: {
+      backgroundColor: colors.brand,
+      shadowColor: colors.brand,
+      shadowOpacity: 0.5,
+      shadowRadius: 16,
+      shadowOffset: { width: 0, height: 8 },
+      elevation: 6,
+    },
+    text: { color: colors.onBrand },
+  },
   secondary: {
-    container: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border },
+    container: {
+      backgroundColor: 'rgba(255,255,255,0.05)',
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
+    },
     text: { color: colors.text },
   },
-  ghost: { container: { backgroundColor: 'transparent' }, text: { color: colors.brand } },
+  ghost: { container: { backgroundColor: 'transparent' }, text: { color: colors.brandText } },
   danger: { container: { backgroundColor: colors.redSoft }, text: { color: colors.red } },
 };
 
@@ -101,7 +128,7 @@ export const TextField = forwardRef(function TextField(
       {label && <Text style={styles.label}>{label}</Text>}
       <TextInput
         ref={ref}
-        placeholderTextColor={colors.muted}
+        {...inputProps}
         multiline={multiline}
         style={[
           styles.input,
@@ -124,7 +151,7 @@ export function FormError({ children }) {
   if (!children) return null;
   return (
     <View style={styles.formError}>
-      <Text style={{ color: colors.red, fontSize: 14 }}>{children}</Text>
+      <Text style={{ color: '#fecaca', fontSize: 14, lineHeight: 20 }}>{children}</Text>
     </View>
   );
 }
@@ -133,28 +160,26 @@ export function Chip({ label, active, onPress, color, icon }) {
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        styles.chip,
-        active && { backgroundColor: colors.ink800, borderColor: colors.ink800 },
-      ]}
+      style={[styles.chip, active && { backgroundColor: colors.brand, borderColor: colors.brand }]}
     >
       {color && <View style={[styles.dot, { backgroundColor: color }]} />}
       {icon}
-      <Text style={[styles.chipText, active && { color: '#fff' }]}>{label}</Text>
+      <Text style={[styles.chipText, active && { color: colors.onBrand }]}>{label}</Text>
     </Pressable>
   );
 }
 
 // ---------------------------------------------------------------- people
 
+// [background, initials] pairs that read well on the night surfaces.
 const avatarPalette = [
-  ['#e0e7ff', '#4338ca'],
-  ['#e0f2fe', '#0369a1'],
-  ['#ccfbf1', '#0f766e'],
-  ['#fef3c7', '#92400e'],
-  ['#ffe4e6', '#be123c'],
-  ['#ede9fe', '#6d28d9'],
-  ['#d1fae5', '#047857'],
+  ['#3a3290', '#d4cfff'],
+  ['#10405e', '#9ddcff'],
+  ['#0f4a45', '#8ff0dc'],
+  ['#5a3d0e', '#ffd08a'],
+  ['#5c1f33', '#ffb3c2'],
+  ['#47277a', '#dac8ff'],
+  ['#14472f', '#94efb9'],
 ];
 
 function avatarColours(seed = '') {
@@ -163,7 +188,8 @@ function avatarColours(seed = '') {
   return avatarPalette[h % avatarPalette.length];
 }
 
-export function Avatar({ user, size = 32, online }) {
+/** `ring` should match the surface behind the avatar so stacks look cut out. */
+export function Avatar({ user, size = 32, online, ring = colors.card }) {
   const [bg, fg] = avatarColours(user?.id ?? user?.name);
   return (
     <View>
@@ -176,24 +202,24 @@ export function Avatar({ user, size = 32, online }) {
           alignItems: 'center',
           justifyContent: 'center',
           borderWidth: 2,
-          borderColor: '#fff',
+          borderColor: ring,
         }}
       >
         <Text style={{ color: fg, fontWeight: '700', fontSize: size * 0.36 }}>
           {initials(user?.name)}
         </Text>
       </View>
-      {online && <View style={styles.online} />}
+      {online && <View style={[styles.online, { borderColor: ring }]} />}
     </View>
   );
 }
 
-export function AvatarStack({ users = [], size = 24, max = 3 }) {
+export function AvatarStack({ users = [], size = 24, max = 3, ring }) {
   return (
     <View style={{ flexDirection: 'row' }}>
       {users.slice(0, max).map((u, i) => (
         <View key={u.id} style={{ marginLeft: i ? -6 : 0 }}>
-          <Avatar user={u} size={size} />
+          <Avatar user={u} size={size} ring={ring} />
         </View>
       ))}
     </View>
@@ -203,11 +229,11 @@ export function AvatarStack({ users = [], size = 24, max = 3 }) {
 // ---------------------------------------------------------------- tasks
 
 const PRIORITY = {
-  urgent: { color: '#dc2626', bars: 4, label: 'Urgent' },
-  high: { color: '#f97316', bars: 3, label: 'High' },
-  medium: { color: '#f59e0b', bars: 2, label: 'Medium' },
-  low: { color: '#0ea5e9', bars: 1, label: 'Low' },
-  none: { color: '#cbd5e1', bars: 0, label: 'No priority' },
+  urgent: { color: '#f87171', bars: 4, label: 'Urgent' },
+  high: { color: '#fb923c', bars: 3, label: 'High' },
+  medium: { color: '#fbbf24', bars: 2, label: 'Medium' },
+  low: { color: '#38bdf8', bars: 1, label: 'Low' },
+  none: { color: colors.track, bars: 0, label: 'No priority' },
 };
 export const priorityLabel = (p) => PRIORITY[p]?.label ?? p;
 
@@ -217,8 +243,8 @@ export function PriorityIcon({ priority = 'none', size = 16 }) {
     return (
       <Svg width={size} height={size} viewBox="0 0 16 16">
         <Rect x="1" y="1" width="14" height="14" rx="3.5" fill={meta.color} />
-        <Rect x="7.1" y="4" width="1.8" height="5" rx="0.9" fill="#fff" />
-        <Circle cx="8" cy="11.5" r="1" fill="#fff" />
+        <Rect x="7.1" y="4" width="1.8" height="5" rx="0.9" fill={colors.canvas} />
+        <Circle cx="8" cy="11.5" r="1" fill={colors.canvas} />
       </Svg>
     );
   }
@@ -232,7 +258,7 @@ export function PriorityIcon({ priority = 'none', size = 16 }) {
           width="3"
           height={4 + i * 3.5}
           rx="1"
-          fill={i < meta.bars ? meta.color : '#e2e8f0'}
+          fill={i < meta.bars ? meta.color : colors.track}
         />
       ))}
     </Svg>
@@ -259,7 +285,7 @@ export function EmptyState({ icon: Icon, title, description, action }) {
     <View style={styles.empty}>
       {Icon && (
         <View style={styles.emptyIcon}>
-          <Icon size={22} color={colors.brand} />
+          <Icon size={22} color={colors.brandText} />
         </View>
       )}
       <Text style={[text.h2, { textAlign: 'center' }]}>{title}</Text>
@@ -281,7 +307,7 @@ export function Loading() {
         backgroundColor: colors.canvas,
       }}
     >
-      <ActivityIndicator color={colors.brand} />
+      <ActivityIndicator color={colors.brandText} />
     </View>
   );
 }
@@ -311,6 +337,26 @@ export function Sheet({ visible, onClose, title, children }) {
   );
 }
 
+/**
+ * Soft iris glow behind a screen, like the landing page hero. Purely decorative:
+ * position it absolutely and it ignores touches.
+ */
+export function Glow({ size = 520, style, opacity = 0.55 }) {
+  return (
+    <View pointerEvents="none" style={[{ position: 'absolute', width: size, height: size }, style]}>
+      <Svg width={size} height={size}>
+        <Defs>
+          <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#4c3fd6" stopOpacity={opacity} />
+            <Stop offset="1" stopColor="#4c3fd6" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect width={size} height={size} fill="url(#glow)" />
+      </Svg>
+    </View>
+  );
+}
+
 export const styles = StyleSheet.create({
   button: {
     height: 50,
@@ -323,20 +369,26 @@ export const styles = StyleSheet.create({
   },
   buttonSmall: { height: 38, paddingHorizontal: space(3.5), borderRadius: radius.sm },
   buttonText: { fontSize: 16, fontWeight: '600' },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text },
+  label: { fontSize: 14, fontWeight: '600', color: colors.text2 },
   input: {
     height: 48,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: '#fff',
+    backgroundColor: colors.raised,
     paddingHorizontal: 14,
     fontSize: 16,
     color: colors.text,
   },
   inputMultiline: { height: undefined, minHeight: 110, paddingTop: 12, textAlignVertical: 'top' },
   error: { color: colors.red, fontSize: 13 },
-  formError: { backgroundColor: colors.redSoft, borderRadius: radius.sm, padding: 12 },
+  formError: {
+    backgroundColor: colors.redSoft,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(248,113,113,0.3)',
+    padding: 12,
+  },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -346,7 +398,7 @@ export const styles = StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
   },
   chipText: { fontSize: 14, fontWeight: '500', color: colors.text2 },
   dot: { width: 8, height: 8, borderRadius: 4 },
@@ -357,16 +409,15 @@ export const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#22c55e',
+    backgroundColor: colors.green,
     borderWidth: 2,
-    borderColor: '#fff',
   },
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#eef0f3',
+    borderColor: colors.border,
     ...shadow,
   },
   empty: {
@@ -375,8 +426,8 @@ export const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: colors.border,
-    backgroundColor: 'rgba(255,255,255,0.6)',
+    borderColor: colors.borderStrong,
+    backgroundColor: 'rgba(255,255,255,0.02)',
   },
   emptyIcon: {
     width: 46,
@@ -387,9 +438,12 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 12,
   },
-  backdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.35)' },
+  backdrop: { flex: 1, backgroundColor: colors.overlay },
   sheet: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: colors.border,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -401,7 +455,7 @@ export const styles = StyleSheet.create({
     width: 40,
     height: 5,
     borderRadius: 3,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: colors.track,
   },
   sheetHeader: {
     flexDirection: 'row',

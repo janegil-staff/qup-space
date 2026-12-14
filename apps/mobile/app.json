@@ -5,7 +5,8 @@
     "scheme": "qupspace",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0d0b1f",
     "ios": {
       "bundleIdentifier": "com.qup.space",
       "supportsTablet": true
@@ -23,7 +24,7 @@
       [
         "expo-notifications",
         {
-          "color": "#4f46e5"
+          "color": "#6d5efc"
         }
       ]
     ],

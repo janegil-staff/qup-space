@@ -27,7 +27,7 @@ export default function Login() {
       footer={
         <Text style={{ color: colors.text2, fontSize: 15 }}>
           New here?{' '}
-          <Link href="/register" style={{ color: colors.brand, fontWeight: '600' }}>
+          <Link href="/register" style={{ color: colors.brandText, fontWeight: '600' }}>
             Create an account
           </Link>
         </Text>
@@ -54,7 +54,7 @@ export default function Login() {
       />
       <Link
         href="/forgot-password"
-        style={{ color: colors.brand, fontWeight: '600', alignSelf: 'flex-end' }}
+        style={{ color: colors.brandText, fontWeight: '600', alignSelf: 'flex-end' }}
       >
         Forgot password?
       </Link>

@@ -43,7 +43,7 @@ function CreateProjectSheet({ visible, onClose, workspaceId }) {
               onPress={() => setValues((v) => ({ ...v, color: c }))}
               style={[s.swatch, { backgroundColor: c }]}
             >
-              {values.color === c && <Check size={16} color="#fff" />}
+              {values.color === c && <Check size={16} color={colors.onBrand} />}
             </Pressable>
           ))}
         </View>
@@ -67,7 +67,9 @@ export default function Projects() {
         style={{ backgroundColor: colors.canvas }}
         data={projects}
         keyExtractor={(p) => p.id}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+        refreshControl={
+          <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.muted} />
+        }
         ListHeaderComponent={
           <LargeHeader
             title="Projects"
@@ -140,11 +142,11 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  badgeText: { color: colors.onBrand, fontWeight: '800', fontSize: 13 },
   track: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: colors.track,
     marginTop: 14,
     overflow: 'hidden',
   },

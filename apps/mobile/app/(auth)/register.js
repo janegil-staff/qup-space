@@ -28,7 +28,7 @@ export default function Register() {
       footer={
         <Text style={{ color: colors.text2, fontSize: 15 }}>
           Already have an account?{' '}
-          <Link href="/login" style={{ color: colors.brand, fontWeight: '600' }}>
+          <Link href="/login" style={{ color: colors.brandText, fontWeight: '600' }}>
             Log in
           </Link>
         </Text>

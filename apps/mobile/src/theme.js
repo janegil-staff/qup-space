@@ -1,46 +1,80 @@
 // apps/mobile/src/theme.js
-// Same palette as the web app.
+// The "night" palette of the landing page: deep indigo instead of black, iris as the accent.
 import { Platform } from 'react-native';
 
 export const mono = Platform.select({ ios: 'Menlo', default: 'monospace' });
 export const colors = {
-  brand: '#4f46e5',
-  brandDark: '#4338ca',
-  brandSoft: '#eef2ff',
-  ink: '#0b0d12',
-  ink800: '#1a1e27',
-  ink400: '#8a91a0',
-  canvas: '#f6f7f9',
-  card: '#ffffff',
-  border: '#e2e8f0',
-  text: '#0f172a',
-  text2: '#475569',
-  muted: '#94a3b8',
-  red: '#dc2626',
-  redSoft: '#fef2f2',
-  amber: '#d97706',
-  amberSoft: '#fffbeb',
-  green: '#16a34a',
-  greenSoft: '#f0fdf4',
+  // accent
+  brand: '#6d5efc', // iris: buttons, active states
+  brandDark: '#5a4be8',
+  brandText: '#9d93ff', // iris-soft: links and icons on dark surfaces (readable contrast)
+  brandSoft: 'rgba(109,94,252,0.16)',
+  onBrand: '#ffffff',
+
+  // surfaces, darkest first
+  ink: '#08061a', // behind everything (tab bar, status bar area)
+  canvas: '#0d0b1f', // night-950: screen background
+  card: '#17143a', // night-900: cards, rows, sheets
+  raised: '#221e4d', // night-800: inputs, bubbles, pressed rows
+  unread: '#1f1a52', // inbox rows you haven't read
+  track: '#2f2a63', // night-700: progress tracks, empty priority bars
+  border: 'rgba(255,255,255,0.09)',
+  borderStrong: 'rgba(255,255,255,0.16)',
+  overlay: 'rgba(4,3,14,0.66)',
+
+  // text
+  text: '#f4f3ff', // paper
+  text2: '#b9b4e6', // haze
+  muted: '#8a84bd', // haze-dim
+
+  // status
+  red: '#f87171',
+  redSoft: 'rgba(248,113,113,0.14)',
+  amber: '#ffb547', // signal
+  amberSoft: 'rgba(255,181,71,0.14)',
+  green: '#4ade80',
+  greenSoft: 'rgba(74,222,128,0.14)',
 };
 
 export const radius = { sm: 8, md: 12, lg: 16, xl: 20, full: 999 };
 
 export const space = (n) => n * 4;
 
+// Shadows barely show on dark backgrounds; a soft black one still lifts cards off the canvas.
 export const shadow = {
-  shadowColor: '#101828',
-  shadowOpacity: 0.06,
-  shadowRadius: 6,
-  shadowOffset: { width: 0, height: 2 },
-  elevation: 2,
+  shadowColor: '#000',
+  shadowOpacity: 0.35,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 6 },
+  elevation: 3,
 };
 
 export const text = {
-  title: { fontSize: 26, fontWeight: '700', color: colors.text, letterSpacing: -0.4 },
+  display: {
+    fontSize: 40,
+    fontWeight: '800',
+    color: colors.text,
+    letterSpacing: -1.4,
+    lineHeight: 42,
+  },
+  title: { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.9 },
   h2: { fontSize: 17, fontWeight: '600', color: colors.text },
   body: { fontSize: 15, color: colors.text },
   small: { fontSize: 13, color: colors.text2 },
   tiny: { fontSize: 11, color: colors.muted },
   mono: { fontSize: 11, color: colors.muted, fontFamily: mono },
+  overline: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.muted,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+};
+
+// Shared props so every text field gets the dark keyboard and matching caret.
+export const inputProps = {
+  keyboardAppearance: 'dark',
+  selectionColor: colors.brandText,
+  placeholderTextColor: colors.muted,
 };

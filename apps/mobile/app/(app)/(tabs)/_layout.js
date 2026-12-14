@@ -13,9 +13,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.brand,
+        tabBarActiveTintColor: colors.brandText,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { borderTopColor: colors.border, backgroundColor: '#fff' },
+        tabBarStyle: { borderTopColor: colors.border, backgroundColor: colors.ink },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
         sceneStyle: { backgroundColor: colors.canvas },
       }}
@@ -37,7 +37,7 @@ export default function TabsLayout() {
           title: 'Inbox',
           tabBarIcon: ({ color }) => <Bell size={22} color={color} />,
           tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.brand, fontSize: 11 },
+          tabBarBadgeStyle: { backgroundColor: colors.brand, color: colors.onBrand, fontSize: 11 },
         }}
       />
       <Tabs.Screen

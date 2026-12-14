@@ -1,5 +1,8 @@
 // apps/web/src/components/ui/Spinner.js
+'use client';
+
 import clsx from 'clsx';
+import { useNight } from './Surface';
 
 export function Spinner({ className }) {
   return (
@@ -16,8 +19,14 @@ export function Spinner({ className }) {
 }
 
 export function PageSpinner() {
+  const night = useNight();
   return (
-    <div className="flex h-full min-h-[50vh] items-center justify-center text-slate-400">
+    <div
+      className={clsx(
+        'flex h-full min-h-[50vh] items-center justify-center',
+        night ? 'text-haze-dim' : 'text-slate-400',
+      )}
+    >
       <Spinner className="h-6 w-6" />
     </div>
   );

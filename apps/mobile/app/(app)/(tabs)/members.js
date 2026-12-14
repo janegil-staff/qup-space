@@ -20,10 +20,10 @@ import { useCurrentWorkspace } from '../../../src/lib/workspace';
 import { colors, radius, text } from '../../../src/theme';
 
 const ROLE_COLORS = {
-  owner: [colors.brandSoft, colors.brand],
-  admin: ['#f5f3ff', '#6d28d9'],
-  member: ['#f1f5f9', colors.text2],
-  guest: [colors.amberSoft, '#92400e'],
+  owner: [colors.brandSoft, colors.brandText],
+  admin: ['rgba(167,139,250,0.16)', '#c4b5fd'],
+  member: ['rgba(255,255,255,0.07)', colors.text2],
+  guest: [colors.amberSoft, colors.amber],
 };
 
 function InviteSheet({ visible, onClose, workspaceId, isOwner }) {
@@ -82,7 +82,9 @@ export default function Members() {
         style={{ backgroundColor: colors.canvas }}
         data={members}
         keyExtractor={(m) => m.id}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+        refreshControl={
+          <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.muted} />
+        }
         ListHeaderComponent={
           <LargeHeader
             title="Team"
@@ -131,7 +133,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
     marginHorizontal: 16,
     paddingHorizontal: 14,
     paddingVertical: 12,

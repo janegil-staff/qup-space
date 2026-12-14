@@ -46,7 +46,7 @@ import {
 } from '../../../src/lib/queries';
 import { useForm } from '../../../src/lib/useForm';
 import { useCurrentWorkspace } from '../../../src/lib/workspace';
-import { colors, radius, shadow, text } from '../../../src/theme';
+import { colors, radius, text } from '../../../src/theme';
 
 function NewWorkspaceSheet({ visible, onClose, onCreated }) {
   const create = useCreateWorkspace();
@@ -71,7 +71,7 @@ function NewWorkspaceSheet({ visible, onClose, onCreated }) {
 }
 
 /** One tappable settings row: icon, label, optional value on the right. */
-function Row({ icon: Icon, label, value, onPress, danger, first, tint = colors.brand }) {
+function Row({ icon: Icon, label, value, onPress, danger, first, tint = colors.brandText }) {
   const color = danger ? colors.red : tint;
   return (
     <Pressable
@@ -212,7 +212,7 @@ function Notifications() {
           style={s.wsRow}
         >
           <View style={[s.wsBadge, { backgroundColor: colors.brandSoft }]}>
-            <Bell size={18} color={colors.brand} />
+            <Bell size={18} color={colors.brandText} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[text.body, { fontWeight: '600' }]}>Push notifications</Text>
@@ -221,7 +221,7 @@ function Notifications() {
             </Text>
           </View>
           {(permission === 'undetermined' || permission === 'denied') && (
-            <Text style={{ color: colors.brand, fontWeight: '600' }}>Turn on</Text>
+            <Text style={{ color: colors.brandText, fontWeight: '600' }}>Turn on</Text>
           )}
         </Pressable>
         {Object.keys(NOTIFICATION_KINDS).map((kind) => (
@@ -234,8 +234,9 @@ function Notifications() {
               value={settings?.[kind] ?? true}
               disabled={!settings}
               onValueChange={(value) => update.mutate({ [kind]: value })}
-              trackColor={{ true: colors.brand }}
-              thumbColor="#fff"
+              trackColor={{ true: colors.brand, false: colors.track }}
+              ios_backgroundColor={colors.track}
+              thumbColor={colors.onBrand}
             />
           </View>
         ))}
@@ -264,7 +265,7 @@ export default function Account() {
     >
       <LargeHeader title="Account" />
       <View style={[s.card, s.profile]}>
-        <Avatar user={user} size={52} />
+        <Avatar user={user} size={52} ring={colors.card} />
         <View style={{ flex: 1 }}>
           <Text style={text.h2}>{user.name}</Text>
           <Text style={text.small}>{user.email}</Text>
@@ -285,20 +286,24 @@ export default function Account() {
             style={[s.wsRow, i > 0 && s.divider]}
           >
             <View style={[s.wsBadge, { backgroundColor: w.color }]}>
-              <Text style={{ color: '#fff', fontWeight: '700' }}>{w.name[0]?.toUpperCase()}</Text>
+              <Text style={{ color: colors.onBrand, fontWeight: '800' }}>
+                {w.name[0]?.toUpperCase()}
+              </Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[text.body, { fontWeight: '600' }]}>{w.name}</Text>
               <Text style={[text.small, { textTransform: 'capitalize' }]}>{w.role}</Text>
             </View>
-            {w.id === workspaceId && <Check size={20} color={colors.brand} />}
+            {w.id === workspaceId && <Check size={20} color={colors.brandText} />}
           </Pressable>
         ))}
         <Pressable onPress={() => setCreating(true)} style={[s.wsRow, s.divider]}>
           <View style={[s.wsBadge, { backgroundColor: colors.brandSoft }]}>
-            <Plus size={18} color={colors.brand} />
+            <Plus size={18} color={colors.brandText} />
           </View>
-          <Text style={[text.body, { color: colors.brand, fontWeight: '600' }]}>New workspace</Text>
+          <Text style={[text.body, { color: colors.brandText, fontWeight: '600' }]}>
+            New workspace
+          </Text>
         </Pressable>
       </View>
 
@@ -331,14 +336,17 @@ export default function Account() {
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, ...shadow },
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginHorizontal: 16,
+    overflow: 'hidden',
+  },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
   section: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.text2,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    ...text.overline,
     paddingHorizontal: 20,
     marginTop: 24,
     marginBottom: 8,

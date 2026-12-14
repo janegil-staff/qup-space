@@ -38,10 +38,10 @@ function Presence({ users }) {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       {others.slice(0, 3).map((u, i) => (
         <View key={u.id} style={{ marginLeft: i ? -8 : 0 }}>
-          <Avatar user={u} size={28} online />
+          <Avatar user={u} size={28} online ring={colors.canvas} />
         </View>
       ))}
-      <View style={[s.live, { backgroundColor: live ? '#22c55e' : colors.amber }]} />
+      <View style={[s.live, { backgroundColor: live ? colors.green : colors.amber }]} />
     </View>
   );
 }
@@ -140,7 +140,13 @@ export default function ProjectBoard() {
             data={c.tasks}
             keyExtractor={(t) => t.id}
             contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 10 }}
-            refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefetching}
+                onRefresh={refetch}
+                tintColor={colors.muted}
+              />
+            }
             renderItem={({ item }) => (
               <TaskCard
                 task={item}
@@ -166,7 +172,7 @@ export default function ProjectBoard() {
 
       {canEdit && (
         <Pressable style={[s.fab, { bottom: insets.bottom + 20 }]} onPress={() => setAdding(true)}>
-          <Plus size={26} color="#fff" />
+          <Plus size={26} color={colors.onBrand} />
         </Pressable>
       )}
 
@@ -227,7 +233,7 @@ const s = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
   },
   fab: {
     position: 'absolute',
@@ -239,8 +245,8 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: colors.brand,
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
+    shadowOpacity: 0.6,
+    shadowRadius: 18,
     shadowOffset: { width: 0, height: 6 },
     elevation: 6,
   },

@@ -5,7 +5,7 @@ import { registerSchema } from '@qup-space/shared';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-import { AuthHeading, FormError } from '@/components/AuthHeading';
+import { AuthHeading, authLink, FormError } from '@/components/AuthHeading';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Input';
 import { useAuth } from '@/lib/auth';
@@ -58,11 +58,11 @@ function RegisterForm() {
           Create account
         </Button>
       </form>
-      <p className="mt-8 text-center text-sm text-slate-500">
+      <p className="mt-8 text-center text-sm text-haze">
         Already have an account?{' '}
         <Link
           href={`/login${next !== '/app' ? `?next=${encodeURIComponent(next)}` : ''}`}
-          className="font-medium text-brand-600 hover:text-brand-700"
+          className={authLink}
         >
           Log in
         </Link>
