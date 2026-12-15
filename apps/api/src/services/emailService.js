@@ -150,3 +150,32 @@ export function sendAccountDeletedEmail({ name, email }) {
     ),
   });
 }
+
+/** Sent to the moderation inbox (REPORTS_EMAIL) when someone reports a comment or a person. */
+export function sendReportEmail({ report, reporter, targetName, workspaceName }) {
+  const to = process.env.REPORTS_EMAIL;
+  if (!to) {
+    if (!env.isTest) console.warn(`⚠️  Report ${report.id} saved, but REPORTS_EMAIL is not set.`);
+    return Promise.resolve();
+  }
+  const rows = [
+    ['Reason', report.reason],
+    ['Reported', `${report.targetType} by ${targetName ?? 'unknown'} (${report.targetUser ?? '-'})`],
+    ['Workspace', `${workspaceName} (${report.workspace})`],
+    ['Reporter', `${reporter.name} <${reporter.email}> (${reporter._id})`],
+    ['Details', report.details || '-'],
+    ['Content', report.snapshot ?? '-'],
+    ['Report id', report.id],
+  ];
+  return sendEmail({
+    to,
+    subject: `[Qup Space] New report: ${report.reason} (${report.targetType})`,
+    text: `${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nRespond within 24 hours.`,
+    html: layout(
+      'New report',
+      rows.map(([k, v]) => `<strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}`).join('<br>'),
+      'Open Qup Space',
+      env.WEB_URL,
+    ),
+  });
+}

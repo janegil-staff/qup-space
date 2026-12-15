@@ -1,5 +1,6 @@
 // apps/api/src/routes/meRoutes.js
 import {
+  blockUserSchema,
   changeEmailSchema,
   changePasswordSchema,
   deleteAccountSchema,
@@ -13,6 +14,7 @@ import {
 import { Router } from 'express';
 import * as account from '../controllers/accountController.js';
 import * as me from '../controllers/meController.js';
+import * as moderation from '../controllers/moderationController.js';
 import * as notifications from '../controllers/notificationController.js';
 import { blockDemo } from '../middleware/demoGuard.js';
 import { authLimiter, emailLimiter } from '../middleware/rateLimit.js';
@@ -55,6 +57,11 @@ router.post(
   validate(deleteAccountSchema),
   account.remove,
 );
+
+// Blocked people
+router.get('/blocks', moderation.listBlocks);
+router.post('/blocks', validate(blockUserSchema), moderation.block);
+router.delete('/blocks/:userId', moderation.unblock);
 
 // Devices and notifications
 

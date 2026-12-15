@@ -8,13 +8,14 @@ import {
 } from '@qup-space/shared';
 import { ArrowRight } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { get, patch, post } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { registerForPush } from '../lib/push';
+import { useBlocks, useUnblockUser } from '../lib/queries';
 import { useForm } from '../lib/useForm';
 import { colors, radius, text } from '../theme';
-import { Button, FormError, Sheet, TextField } from './ui';
+import { Avatar, Button, FormError, Sheet, TextField } from './ui';
 
 export function NameSheet({ visible, onClose }) {
   const { user, setUser } = useAuth();
@@ -214,6 +215,47 @@ export function DeleteAccountSheet({ visible, onClose }) {
           loading={submitting}
           disabled={plan === null}
         />
+      </View>
+    </Sheet>
+  );
+}
+
+export function BlockedUsersSheet({ visible, onClose }) {
+  const { data: blocks, isLoading } = useBlocks();
+  const unblock = useUnblockUser();
+
+  const confirmUnblock = (b) =>
+    Alert.alert(`Unblock ${b.name}?`, 'You will see their comments again.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Unblock', onPress: () => unblock.mutate(b.id) },
+    ]);
+
+  return (
+    <Sheet visible={visible} onClose={onClose} title="Blocked users">
+      <View style={s.body}>
+        <Text style={text.small}>
+          You don't see comments from people you block, and you aren't notified about their
+          comments or mentions.
+        </Text>
+        {isLoading ? (
+          <ActivityIndicator color={colors.muted} style={{ alignSelf: 'flex-start' }} />
+        ) : !blocks?.length ? (
+          <Text style={text.body}>You haven't blocked anyone.</Text>
+        ) : (
+          <View style={s.plan}>
+            {blocks.map((b, i) => (
+              <View key={b.id} style={[s.planRow, i > 0 && s.divider]}>
+                <Avatar user={b} size={30} ring={colors.card} />
+                <Text style={[text.body, { flex: 1 }]} numberOfLines={1}>
+                  {b.name}
+                </Text>
+                <Pressable onPress={() => confirmUnblock(b)} hitSlop={8}>
+                  <Text style={{ color: colors.brandText, fontWeight: '600' }}>Unblock</Text>
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
     </Sheet>
   );

@@ -7,6 +7,7 @@ import { Membership } from '../models/Membership.js';
 import { Task } from '../models/Task.js';
 import { emitToProject, emitToWorkspace } from '../realtime/socket.js';
 import { notifyCommented, notifyMentioned } from '../services/push/taskNotifications.js';
+import { blockedIdsFor, blockersOf } from '../services/blockService.js';
 import { AppError } from '../utils/AppError.js';
 
 const AUTHOR_FIELDS = 'name avatarUrl';
@@ -59,7 +60,12 @@ function broadcast(req, event, payload, projectId) {
 }
 
 export async function list(req, res) {
-  const comments = await Comment.find({ task: req.task._id })
+  // Comments from people you blocked are hidden.
+  const hidden = await blockedIdsFor(req.user._id);
+  const comments = await Comment.find({
+    task: req.task._id,
+    ...(hidden.length ? { author: { $nin: hidden } } : {}),
+  })
     .sort({ createdAt: 1, _id: 1 })
     .populate(POPULATE);
   res.json({ comments: comments.map(view) });
@@ -88,12 +94,17 @@ export async function create(req, res) {
   const participantIds = [...task.assignees, task.createdBy, ...earlier]
     .map(String)
     .filter((id) => !mentionedIds.includes(id));
+  // People who blocked the author don't hear about their comments.
+  const blockers = new Set((await blockersOf(req.user._id)).map(String));
+  const allowed = (id) => !blockers.has(String(id));
+  const toMention = mentionedIds.filter(allowed);
+  const toNotify = participantIds.filter(allowed);
   const actor = req.user;
   const workspaceId = req.workspace._id;
   await later(() =>
     Promise.all([
-      notifyMentioned({ actor, task, text, mentionedIds, workspaceId }),
-      notifyCommented({ actor, task, text, participantIds, workspaceId }),
+      notifyMentioned({ actor, task, text, mentionedIds: toMention, workspaceId }),
+      notifyCommented({ actor, task, text, participantIds: toNotify, workspaceId }),
     ]),
   );
 
@@ -130,7 +141,10 @@ export async function update(req, res) {
   );
 
   // Only people added by this edit hear about it.
-  const added = mentioned.map((u) => String(u._id)).filter((id) => !before.has(id));
+  const blockers = new Set((await blockersOf(req.user._id)).map(String));
+  const added = mentioned
+    .map((u) => String(u._id))
+    .filter((id) => !before.has(id) && !blockers.has(id));
   if (added.length) {
     const task = await Task.findById(comment.task);
     if (task) {

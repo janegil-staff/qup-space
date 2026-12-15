@@ -1,9 +1,10 @@
 // apps/mobile/app/(app)/(tabs)/members.js
 import { hasRole, inviteMemberSchema } from '@qup-space/shared';
-import { Mail } from 'lucide-react-native';
+import { Mail, MoreHorizontal } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { LargeHeader } from '../../../src/components/Header';
+import { ReportSheet } from '../../../src/components/ReportSheet';
 import {
   Avatar,
   Button,
@@ -14,7 +15,8 @@ import {
   TextField,
 } from '../../../src/components/ui';
 import { useAuth } from '../../../src/lib/auth';
-import { useInvite, useMembers } from '../../../src/lib/queries';
+import { confirmBlock, showActions } from '../../../src/lib/moderation';
+import { useBlockUser, useBlocks, useInvite, useMembers } from '../../../src/lib/queries';
 import { useForm } from '../../../src/lib/useForm';
 import { useCurrentWorkspace } from '../../../src/lib/workspace';
 import { colors, radius, text } from '../../../src/theme';
@@ -72,6 +74,24 @@ export default function Members() {
   const { workspaceId, workspace } = useCurrentWorkspace();
   const { data: members, isLoading, refetch, isRefetching } = useMembers(workspaceId);
   const [inviting, setInviting] = useState(false);
+  const [reporting, setReporting] = useState(null);
+  const block = useBlockUser();
+  const { data: blocks = [] } = useBlocks();
+  const blocked = new Set(blocks.map((b) => b.id));
+  const memberOptions = (m) =>
+    showActions(
+      m.name,
+      [
+        ['Report', () => setReporting({ type: 'user', id: m.id, name: m.name })],
+        blocked.has(m.id)
+          ? null
+          : [
+              `Block ${m.name}`,
+              () => confirmBlock(m.name, () => block.mutate(m.id)),
+              { destructive: true },
+            ],
+      ].filter(Boolean),
+    );
   const isAdmin = workspace ? hasRole(workspace.role, 'admin') : false;
 
   if (isLoading || !members) return <Loading />;
@@ -100,7 +120,11 @@ export default function Members() {
         renderItem={({ item: m, index }) => {
           const [bg, fg] = ROLE_COLORS[m.role];
           return (
-            <View style={[s.row, index === 0 && s.first, index === members.length - 1 && s.last]}>
+            <Pressable
+              disabled={m.id === user.id}
+              onPress={() => memberOptions(m)}
+              style={[s.row, index === 0 && s.first, index === members.length - 1 && s.last]}
+            >
               <Avatar user={m} size={40} />
               <View style={{ flex: 1 }}>
                 <Text style={[text.body, { fontWeight: '600' }]} numberOfLines={1}>
@@ -114,7 +138,8 @@ export default function Members() {
                 </Text>
               </View>
               <Text style={[s.role, { backgroundColor: bg, color: fg }]}>{m.role}</Text>
-            </View>
+              {m.id !== user.id && <MoreHorizontal size={18} color={colors.muted} />}
+            </Pressable>
           );
         }}
       />
@@ -124,6 +149,7 @@ export default function Members() {
         workspaceId={workspaceId}
         isOwner={workspace?.role === 'owner'}
       />
+      <ReportSheet target={reporting} workspaceId={workspaceId} onClose={() => setReporting(null)} />
     </>
   );
 }

@@ -2,6 +2,7 @@
 import {
   createWorkspaceSchema,
   inviteMemberSchema,
+  reportSchema,
   searchQuerySchema,
   transferOwnershipSchema,
   updateMemberRoleSchema,
@@ -10,6 +11,7 @@ import {
 import { Router } from 'express';
 import * as invites from '../controllers/inviteController.js';
 import * as members from '../controllers/memberController.js';
+import * as moderation from '../controllers/moderationController.js';
 import * as search from '../controllers/searchController.js';
 import * as tasks from '../controllers/taskController.js';
 import * as workspaces from '../controllers/workspaceController.js';
@@ -74,6 +76,13 @@ router.post(
   invites.create,
 );
 router.delete('/:workspaceId/invites/:inviteId', requireWorkspace('admin'), invites.revoke);
+
+router.post(
+  '/:workspaceId/reports',
+  requireWorkspace('guest'),
+  validate(reportSchema),
+  moderation.report,
+);
 
 router.get('/:workspaceId/my-tasks', requireWorkspace('guest'), tasks.mine);
 router.get(

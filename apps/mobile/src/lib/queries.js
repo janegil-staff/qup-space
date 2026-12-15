@@ -17,6 +17,7 @@ export const keys = {
   activity: (ws, t) => ['activity', ws, t],
   notifications: (ws) => ['notifications', ws],
   search: (ws, q) => ['search', ws, q],
+  blocks: ['blocks'],
 };
 
 const onError = (err) => Alert.alert('Something went wrong', err.message);
@@ -283,5 +284,45 @@ export function useMarkRead(ws) {
       });
     },
     onSettled: () => qc.invalidateQueries({ queryKey: keys.notifications(ws) }),
+  });
+}
+
+// ---------------------------------------------------------------- reporting and blocking
+
+export function useBlocks() {
+  return useQuery({
+    queryKey: keys.blocks,
+    queryFn: () => get('/me/blocks').then((d) => d.blocks),
+  });
+}
+
+export function useBlockUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId) => post('/me/blocks', { userId }).then((d) => d.block),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.blocks });
+      qc.invalidateQueries({ queryKey: ['comments'] });
+    },
+    onError,
+  });
+}
+
+export function useUnblockUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId) => del(`/me/blocks/${userId}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.blocks });
+      qc.invalidateQueries({ queryKey: ['comments'] });
+    },
+    onError,
+  });
+}
+
+export function useReport(ws) {
+  return useMutation({
+    mutationFn: (body) => post(`/workspaces/${ws}/reports`, body).then((d) => d.report),
+    onError,
   });
 }

@@ -7,12 +7,10 @@ import {
   splitMentions,
   textToMentions,
 } from '@qup-space/shared';
-import { SendHorizontal } from 'lucide-react-native';
+import { MoreHorizontal, SendHorizontal } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
 import {
-  ActionSheetIOS,
   Alert,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -22,9 +20,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../lib/auth';
 import { formatDue, timeAgo } from '../lib/format';
+import { confirmBlock, showActions } from '../lib/moderation';
 import {
   useActivity,
   useAddComment,
+  useBlockUser,
+  useBlocks,
   useComments,
   useDeleteComment,
   useEditComment,
@@ -32,6 +33,7 @@ import {
 } from '../lib/queries';
 import { useCurrentWorkspace } from '../lib/workspace';
 import { colors, inputProps, radius, text } from '../theme';
+import { ReportSheet } from './ReportSheet';
 import { Avatar, Button, priorityLabel } from './ui';
 
 const names = (list = []) => list.map((u) => u.name).join(', ');
@@ -140,8 +142,9 @@ function useMentionInput(people, initial = '', initialPicked = []) {
   };
 }
 
-function Comment({ comment, workspaceId, taskId, isMine, canModerate, members, meId }) {
+function Comment({ comment, workspaceId, taskId, isMine, canModerate, members, meId, onReport }) {
   const edit = useEditComment(workspaceId, taskId);
+  const block = useBlockUser();
   const remove = useDeleteComment(workspaceId, taskId);
   const [editing, setEditing] = useState(false);
   const draft = useMentionInput(members);
@@ -162,28 +165,17 @@ function Comment({ comment, workspaceId, taskId, isMine, canModerate, members, m
       { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(comment.id) },
     ]);
 
+  /** Your own comments: edit/delete. Others': report/block (+ delete for admins). */
   const options = () => {
-    if (!isMine && !canModerate) return;
-    const actions = [...(isMine ? [['Edit', startEditing]] : []), ['Delete', confirmDelete]];
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: [...actions.map((a) => a[0]), 'Cancel'],
-          destructiveButtonIndex: actions.length - 1,
-          cancelButtonIndex: actions.length,
-        },
-        (i) => actions[i]?.[1](),
-      );
-    } else {
-      Alert.alert('Comment', undefined, [
-        ...actions.map(([label, fn]) => ({
-          text: label,
-          onPress: fn,
-          style: label === 'Delete' ? 'destructive' : 'default',
-        })),
-        { text: 'Cancel', style: 'cancel' },
-      ]);
-    }
+    const author = comment.author;
+    const canReport = !isMine && Boolean(author?.id);
+    const blockAuthor = () => confirmBlock(author.name, () => block.mutate(author.id));
+    showActions('Comment', [
+      ...(isMine ? [['Edit', startEditing]] : []),
+      ...(canReport ? [['Report comment', () => onReport({ type: 'comment', id: comment.id })]] : []),
+      ...(canReport ? [[`Block ${author.name}`, blockAuthor, { destructive: true }]] : []),
+      ...(isMine || canModerate ? [['Delete', confirmDelete, { destructive: true }]] : []),
+    ]);
   };
 
   const save = () => {
@@ -202,6 +194,10 @@ function Comment({ comment, workspaceId, taskId, isMine, canModerate, members, m
             {timeAgo(comment.createdAt)}
             {comment.editedAt ? ' · edited' : ''}
           </Text>
+          <View style={{ flex: 1 }} />
+          <Pressable onPress={options} hitSlop={10} accessibilityLabel="Comment options">
+            <MoreHorizontal size={16} color={colors.muted} />
+          </Pressable>
         </View>
         {editing ? (
           <>
@@ -234,14 +230,19 @@ export function Timeline({ taskId }) {
   const { data: activity = [] } = useActivity(workspaceId, taskId);
   const canModerate = workspace ? hasRole(workspace.role, 'admin') : false;
   const { data: members = [] } = useMembers(workspaceId);
+  const { data: blocks = [] } = useBlocks();
+  const [reporting, setReporting] = useState(null);
+  const hidden = useMemo(() => new Set(blocks.map((b) => b.id)), [blocks]);
 
   const items = useMemo(
     () =>
       [
         ...activity.map((a) => ({ kind: 'activity', at: a.createdAt, item: a })),
-        ...comments.map((c) => ({ kind: 'comment', at: c.createdAt, item: c })),
+        ...comments
+          .filter((c) => !hidden.has(c.author?.id))
+          .map((c) => ({ kind: 'comment', at: c.createdAt, item: c })),
       ].sort((a, b) => new Date(a.at) - new Date(b.at)),
-    [activity, comments],
+    [activity, comments, hidden],
   );
 
   return (
@@ -264,6 +265,7 @@ export function Timeline({ taskId }) {
               canModerate={canModerate}
               members={members}
               meId={user.id}
+              onReport={setReporting}
             />
           ) : (
             <View key={`a${item.id}`} style={s.activityRow}>
@@ -279,6 +281,7 @@ export function Timeline({ taskId }) {
           ),
         )}
       </View>
+      <ReportSheet target={reporting} workspaceId={workspaceId} onClose={() => setReporting(null)} />
     </View>
   );
 }

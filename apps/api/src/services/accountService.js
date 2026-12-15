@@ -2,6 +2,7 @@
 // Deleting an account and exporting a user's data.
 import { DELETED_USER_NAME } from '@qup-space/shared';
 import { Activity } from '../models/Activity.js';
+import { Block } from '../models/Block.js';
 import { Comment } from '../models/Comment.js';
 import { Invite } from '../models/Invite.js';
 import { Membership } from '../models/Membership.js';
@@ -94,6 +95,7 @@ export async function deleteAccount(user, { exceptSocketId = null } = {}) {
     Notification.deleteMany({ user: userId }),
     PushDevice.deleteMany({ user: userId }),
     RefreshToken.deleteMany({ user: userId }),
+    Block.deleteMany({ $or: [{ blocker: userId }, { blocked: userId }] }),
     // Task history stores assignee names; replace theirs. The raw collection is used because
     // `data` is a free-form field that Mongoose won't cast array filters for.
     Activity.collection.updateMany(

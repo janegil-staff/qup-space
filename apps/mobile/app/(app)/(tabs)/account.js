@@ -3,6 +3,7 @@ import { NOTIFICATION_KINDS, createWorkspaceSchema } from '@qup-space/shared';
 import Constants from 'expo-constants';
 import { useFocusEffect } from 'expo-router';
 import {
+  Ban,
   Bell,
   Check,
   ChevronRight,
@@ -29,6 +30,7 @@ import {
   View,
 } from 'react-native';
 import {
+  BlockedUsersSheet,
   DeleteAccountSheet,
   EmailSheet,
   NameSheet,
@@ -151,6 +153,7 @@ function AccountRows({ workspaceId, open }) {
           label="Download my data"
           onPress={() => Linking.openURL(`${WEB_URL}/w/${workspaceId}/account`)}
         />
+        <Row icon={Ban} label="Blocked users" onPress={() => open('blocked')} />
         <Row
           icon={Shield}
           label="Privacy policy"
@@ -335,6 +338,7 @@ export default function Account() {
       <EmailSheet visible={sheet === 'email'} onClose={close} />
       <PasswordSheet visible={sheet === 'password'} onClose={close} />
       <DeleteAccountSheet visible={sheet === 'delete'} onClose={close} />
+      <BlockedUsersSheet visible={sheet === 'blocked'} onClose={close} />
       <NewWorkspaceSheet
         visible={creating}
         onClose={() => setCreating(false)}
