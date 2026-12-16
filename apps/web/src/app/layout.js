@@ -1,6 +1,7 @@
 // apps/web/src/app/layout.js
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
+import Script from 'next/script';
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import './globals.css';
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
@@ -23,6 +24,8 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="font-sans">
         <Providers>{children}</Providers>
+        {/* Visit counts for admin.qupda.com (no cookies) */}
+        <Script src="https://admin.qupda.com/t.js" strategy="afterInteractive" />
       </body>
     </html>
   );
